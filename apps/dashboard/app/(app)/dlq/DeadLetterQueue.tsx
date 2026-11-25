@@ -214,7 +214,7 @@ export function DeadLetterQueue({
                     aria-label="Choose every row shown"
                     checked={everyRowChosen}
                     onChange={toggleAllRows}
-                    className="size-[18px] accent-accent"
+                    className="size-4.5 accent-accent"
                   />
                 </Th>
                 <Th>Died</Th>
@@ -237,7 +237,7 @@ export function DeadLetterQueue({
                       aria-label={`Choose ${row.event_type} to ${row.endpoint_description || row.endpoint_url}`}
                       checked={allMatching || selected.has(row.id)}
                       onChange={() => toggle(row.id)}
-                      className="size-[18px] accent-accent"
+                      className="size-4.5 accent-accent"
                     />
                   </Td>
                   <Td>

@@ -33,7 +33,7 @@ export function SettingsHeader({ section }: { section: SettingsSection }) {
             href={`/settings/${id}`}
             aria-current={id === section ? "page" : undefined}
             className={classNames(
-              "flex h-[42px] items-center whitespace-nowrap border-b-2 px-3.5 text-[13.5px]",
+              "flex h-10.5 items-center whitespace-nowrap border-b-2 px-3.5 text-[13.5px]",
               id === section
                 ? "border-accent text-fg"
                 : "border-transparent text-fg-2 hover:text-fg",

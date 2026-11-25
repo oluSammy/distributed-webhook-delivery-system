@@ -38,7 +38,7 @@ export function DialogContent({
           {!locked && (
             <RadixDialog.Close
               aria-label="Close"
-              className="-mt-1 -mr-1 inline-flex size-[30px] cursor-pointer items-center justify-center rounded-full text-fg-2 hover:bg-hover hover:text-fg"
+              className="-mt-1 -mr-1 inline-flex size-7.5 cursor-pointer items-center justify-center rounded-full text-fg-2 hover:bg-hover hover:text-fg"
             >
               <X aria-hidden className="size-4" />
             </RadixDialog.Close>

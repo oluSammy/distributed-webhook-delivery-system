@@ -85,7 +85,7 @@ function ActiveFilters({ filters, first }: { filters: DeliveryFilters; first: De
 
 function FilterChip({ label, removeHref }: { label: string; removeHref: string }) {
   return (
-    <span className="inline-flex h-[34px] items-center gap-1 rounded-full border border-accent-line bg-accent-soft pr-1 pl-3.5 text-[13px]">
+    <span className="inline-flex h-8.5 items-center gap-1 rounded-full border border-accent-line bg-accent-soft pr-1 pl-3.5 text-[13px]">
       <span className="max-w-60 truncate">{label}</span>
       <Link
         href={removeHref}

@@ -14,7 +14,7 @@ export function Chip({
       type="button"
       aria-pressed={pressed}
       className={classNames(
-        "inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px]",
+        "inline-flex h-8.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px]",
         pressed
           ? "border-accent-line bg-accent-soft text-fg"
           : "border-line bg-transparent text-fg-2 hover:bg-hover",

@@ -19,7 +19,7 @@ const tones = {
 };
 
 const line =
-  "before:absolute before:left-[15px] before:w-px before:bg-line-2 before:content-[''] last:before:hidden";
+  "before:absolute before:left-3.75 before:w-px before:bg-line-2 before:content-[''] last:before:hidden";
 
 export function TimelineItem({
   marker,
@@ -37,7 +37,7 @@ export function TimelineItem({
   return (
     <li
       className={classNames(
-        "relative pb-1 pl-10 before:top-[34px] before:-bottom-1.5",
+        "relative pb-1 pl-10 before:top-8.5 before:-bottom-1.5",
         line,
         faded && "opacity-60",
       )}
@@ -45,7 +45,7 @@ export function TimelineItem({
       <span
         aria-hidden
         className={classNames(
-          "absolute top-1.5 left-0 flex size-[31px] items-center justify-center rounded-full border text-xs font-semibold",
+          "absolute top-1.5 left-0 flex size-7.75 items-center justify-center rounded-full border text-xs font-semibold",
           upcoming ? "border-dashed border-accent-line bg-card text-accent" : tones[tone],
         )}
       >

@@ -11,7 +11,7 @@ import { COLLAPSED_COOKIE } from "@/lib/sidebar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-[1640px] flex-col gap-3 p-3 md:flex-row md:items-start md:gap-5 md:p-5">
+    <div className="mx-auto flex max-w-410 flex-col gap-3 p-3 md:flex-row md:items-start md:gap-5 md:p-5">
       <a
         href="#content"
         className="sr-only rounded-full bg-accent font-medium text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2"

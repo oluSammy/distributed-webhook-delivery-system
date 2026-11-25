@@ -76,7 +76,7 @@ export function Sidebar({
       aria-label="Main"
       className={classNames(
         "flex w-full flex-col gap-4 rounded-card border border-line bg-panel p-3.5 shadow-card md:sticky md:top-5 md:shrink-0",
-        collapsed ? "md:w-[72px] md:px-2.5" : "md:w-[252px]",
+        collapsed ? "md:w-18 md:px-2.5" : "md:w-63",
       )}
     >
       <div className={classNames("flex items-center gap-2", collapsed && "md:flex-col")}>
@@ -250,7 +250,7 @@ function GroupTitle({ compact, children }: { compact: boolean; children: string 
   );
 }
 
-const linkClass = "flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-[13.5px]";
+const linkClass = "flex h-9.5 w-full items-center gap-2.5 rounded-xl px-2.5 text-[13.5px]";
 const currentClass =
   "bg-[linear-gradient(90deg,var(--accent-soft),transparent)] text-fg shadow-[inset_0_0_0_1px_var(--accent-line)] [&>svg]:text-accent";
 const otherClass = "text-fg-2 hover:bg-hover hover:text-fg";
@@ -286,7 +286,7 @@ function NavLink({
       {count && (
         <span
           className={classNames(
-            "ml-auto flex h-5 min-w-[22px] items-center justify-center rounded-full px-1.5 text-[11.5px] tabular-nums",
+            "ml-auto flex h-5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-[11.5px] tabular-nums",
             count.hot ? "bg-dead-soft text-dead" : "bg-card-3 text-fg-2",
             compact && "sr-only",
           )}
@@ -332,7 +332,7 @@ function SettingsGroup({ pathname }: { pathname: string | null }) {
         />
       </button>
       {open && (
-        <ul id="settings-sections" className="mt-0.5 mb-1.5 ml-[18px] flex flex-col gap-0.5">
+        <ul id="settings-sections" className="mt-0.5 mb-1.5 ml-4.5 flex flex-col gap-0.5">
           {SETTINGS_SECTIONS.map(({ id, label }) => (
             <li key={id}>
               <Link

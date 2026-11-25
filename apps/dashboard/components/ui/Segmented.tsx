@@ -20,14 +20,14 @@ export function Segmented<Value extends string>({
       aria-label={label}
       value={value}
       onValueChange={(next) => next && onChange(next as Value)}
-      className="inline-flex rounded-full border border-line-2 bg-card p-[3px]"
+      className="inline-flex rounded-full border border-line-2 bg-card p-0.75"
     >
       {options.map((option) => (
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
           className={
-            "h-8 min-w-[46px] cursor-pointer rounded-full px-3 text-[13px] text-fg-2 " +
+            "h-8 min-w-11.5 cursor-pointer rounded-full px-3 text-[13px] text-fg-2 " +
             "data-[state=on]:bg-accent-soft data-[state=on]:text-fg " +
             "data-[state=on]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
           }

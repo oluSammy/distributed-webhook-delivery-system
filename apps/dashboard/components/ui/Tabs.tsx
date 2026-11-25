@@ -18,7 +18,7 @@ export function Tab(props: ComponentProps<typeof RadixTabs.Trigger>) {
   return (
     <RadixTabs.Trigger
       className={
-        "h-[42px] cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3.5 " +
+        "h-10.5 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3.5 " +
         "text-[13.5px] text-fg-2 hover:text-fg data-[state=active]:border-accent data-[state=active]:text-fg"
       }
       {...props}

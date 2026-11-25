@@ -46,7 +46,7 @@ export function TenantSwitcher({ me, compact = false }: { me: Me; compact?: bool
         aria-label={`Switch tenant, current: ${current?.name ?? "none"}`}
         title={compact ? current?.name : undefined}
         className={classNames(
-          "flex min-h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-inset border border-line bg-card-2 py-2 text-left",
+          "flex min-h-13 w-full cursor-pointer items-center gap-2.5 rounded-inset border border-line bg-card-2 py-2 text-left",
           compact ? "justify-center px-0" : "px-2.5",
         )}
       >

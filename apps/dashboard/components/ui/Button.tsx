@@ -10,13 +10,13 @@ const variants = {
 };
 
 const sizes = {
-  sm: "min-h-[30px] px-2.5 text-[12.5px]",
+  sm: "min-h-7.5 px-2.5 text-[12.5px]",
   md: "min-h-9 px-3.5 text-[13.5px]",
   lg: "min-h-11 px-5 text-sm",
 };
 
 // Square buttons that hold only an icon. They need an aria-label, so screen readers can name them.
-const iconOnlySizes = { sm: "size-[30px]", md: "size-10", lg: "size-11" };
+const iconOnlySizes = { sm: "size-7.5", md: "size-10", lg: "size-11" };
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof variants;
