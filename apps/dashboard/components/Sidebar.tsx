@@ -17,7 +17,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog } from "radix-ui";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
 import { TenantSwitcher } from "@/components/TenantSwitcher";
 import { Button } from "@/components/ui/Button";
@@ -75,7 +75,11 @@ export function Sidebar({
     <nav
       aria-label="Main"
       className={classNames(
-        "flex w-full flex-col gap-4 rounded-card border border-line bg-panel p-3.5 shadow-card md:sticky md:top-5 md:shrink-0",
+        // On a desktop, the window's height less the layout's padding above and below (md:p-5),
+        // staying in place as the page scrolls. Collapsing and expanding slide the width; what
+        // doesn't fit yet is hidden rather than wrapped, so the labels show as it widens.
+        "flex w-full flex-col gap-4 rounded-card border border-line bg-panel p-3.5 shadow-card md:sticky md:top-5 md:h-[calc(100dvh-2.5rem)] md:shrink-0",
+        "md:overflow-hidden md:transition-[width,padding] md:duration-250 md:ease-drawer motion-reduce:transition-none",
         collapsed ? "md:w-18 md:px-2.5" : "md:w-63",
       )}
     >
@@ -107,10 +111,12 @@ export function Sidebar({
               </Button>
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 md:hidden" />
+              {/* Radix waits for the closing animation before removing them. Without motion
+                  (the reader's setting), they appear and go at once. */}
+              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in motion-reduce:animate-none md:hidden" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="fixed inset-y-0 left-0 z-50 flex w-[min(300px,85vw)] flex-col gap-4 overflow-y-auto border-r border-line-2 bg-panel p-3.5 shadow-card md:hidden"
+                className="fixed inset-y-0 left-0 z-50 flex w-[min(300px,85vw)] flex-col gap-4 overflow-y-auto border-r border-line-2 bg-panel p-3.5 shadow-card data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:animate-none md:hidden"
               >
                 <div className="flex items-center gap-2">
                   <Dialog.Title className="flex items-center gap-2.5 px-1.5 py-1 text-[17px] font-semibold">
@@ -133,7 +139,7 @@ export function Sidebar({
       {/* On a desktop the contents sit in the sidebar; on a phone they're in the drawer above.
           This copy stays mounted on a phone too (only hidden), so it's the one that notices a
           new page and closes the drawer. */}
-      <div className="hidden flex-col gap-4 md:flex">
+      <div className="hidden min-h-0 flex-1 flex-col gap-4 md:flex">
         {me ? (
           <Contents
             me={me}
@@ -144,7 +150,9 @@ export function Sidebar({
         ) : (
           <>
             <Skeleton className="h-13 w-full rounded-inset" />
-            <Links pathname={null} counts={null} compact={collapsed} />
+            <LinksArea>
+              <Links pathname={null} counts={null} compact={collapsed} />
+            </LinksArea>
             <Skeleton className="h-13.5 w-full rounded-inset" />
           </>
         )}
@@ -174,9 +182,17 @@ function Contents({
   return (
     <>
       <TenantSwitcher me={me} compact={compact} />
-      <Links pathname={pathname} counts={counts} compact={compact} />
+      <LinksArea>
+        <Links pathname={pathname} counts={counts} compact={compact} />
+      </LinksArea>
       <AccountMenu me={me} compact={compact} />
     </>
+  );
+}
+
+function LinksArea({ children }: { children: ReactNode }) {
+  return (
+    <div className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-1">{children}</div>
   );
 }
 
@@ -250,7 +266,8 @@ function GroupTitle({ compact, children }: { compact: boolean; children: string 
   );
 }
 
-const linkClass = "flex h-9.5 w-full items-center gap-2.5 rounded-xl px-2.5 text-[13.5px]";
+const linkClass =
+  "flex h-9.5 w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-[13.5px]";
 const currentClass =
   "bg-[linear-gradient(90deg,var(--accent-soft),transparent)] text-fg shadow-[inset_0_0_0_1px_var(--accent-line)] [&>svg]:text-accent";
 const otherClass = "text-fg-2 hover:bg-hover hover:text-fg";

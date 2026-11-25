@@ -123,6 +123,32 @@
 
   --shadow-card: var(--shadow);
 
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-drawer-in: drawer-in 320ms var(--ease-drawer) both;
+  --animate-drawer-out: drawer-out 220ms var(--ease-drawer) both;
+  --animate-fade-in: fade-in 320ms ease-out both;
+  --animate-fade-out: fade-out 220ms ease-in both;
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes drawer-out {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   /* animate-skeleton: the loading shimmer, a gradient sliding from right to left. */
   --animate-skeleton: skeleton 1.4s ease-in-out infinite;
   @keyframes skeleton {
