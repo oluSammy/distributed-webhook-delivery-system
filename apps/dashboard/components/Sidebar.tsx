@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import classNames from "classnames";
 import {
   ArchiveX,
@@ -23,6 +24,7 @@ import { TenantSwitcher } from "@/components/TenantSwitcher";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Me } from "@/lib/api";
+import { dlqCountsQuery, endpointsQuery, meQuery } from "@/lib/queries";
 import { SETTINGS_SECTIONS } from "@/lib/settings";
 import { COLLAPSED_COOKIE } from "@/lib/sidebar";
 
@@ -45,6 +47,17 @@ function isCurrent(href: string, pathname: string | null): boolean {
     return false;
   }
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+// The sidebar for a signed-in person, from the queries the layout prefetched: who they are, and
+// the counts beside Endpoints and the dead-letter queue (none until both are known).
+export function LiveSidebar({ collapsed }: { collapsed: boolean }) {
+  const me = useQuery(meQuery()).data ?? null;
+  const endpoints = useQuery(endpointsQuery()).data;
+  const dead = useQuery(dlqCountsQuery()).data;
+  const counts =
+    endpoints && dead ? { endpoints: endpoints.endpoints.length, dead: dead.total } : null;
+  return <Sidebar me={me} counts={counts} collapsed={collapsed} />;
 }
 
 // The left-hand navigation. On a desktop it can collapse to icons; on a phone it's a bar with a

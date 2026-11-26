@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Card } from "@/components/ui/Card";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { getMe } from "@/lib/api";
+import { getMe } from "@/lib/prefetch";
 import { OwnersOnly } from "../OwnersOnly";
 import { SettingsHeader } from "../SettingsHeader";
 import { SettingsLoading } from "../SettingsLoading";

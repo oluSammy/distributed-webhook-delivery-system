@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { TopBar } from "@/components/TopBar";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { apiGet } from "@/lib/api";
-import type { Endpoint } from "@/lib/endpoints";
+import { prefetch } from "@/lib/prefetch";
+import { endpointsQuery } from "@/lib/queries";
 import { CreateEndpoint } from "./CreateEndpoint";
 import { EndpointList } from "./EndpointList";
 
@@ -25,7 +25,7 @@ export default function EndpointsPage() {
 }
 
 async function Endpoints() {
-  const { endpoints } = await apiGet<{ endpoints: Endpoint[] }>("/api/endpoints");
+  const { endpoints } = await prefetch(endpointsQuery());
   if (endpoints.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 py-12 text-center">

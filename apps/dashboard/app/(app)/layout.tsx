@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
+import { Hydrate } from "@/components/Hydrate";
 import { PauseBanner } from "@/components/PauseBanner";
-import { Sidebar, type SidebarCounts } from "@/components/Sidebar";
+import { LiveSidebar, Sidebar } from "@/components/Sidebar";
 import { UsageBanner } from "@/components/UsageBanner";
-import { apiGet, getMe } from "@/lib/api";
-import type { DlqCounts } from "@/lib/dlq";
-import type { Endpoint } from "@/lib/endpoints";
+import { getMe, prefetch } from "@/lib/prefetch";
+import { dlqCountsQuery, endpointsQuery } from "@/lib/queries";
 import { COLLAPSED_COOKIE } from "@/lib/sidebar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -36,24 +36,33 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   );
 }
 
+// The sidebar's data, fetched on the server and handed to it. If /api/me fails, the sidebar keeps
+// its empty frame, so the page's own error shows inside the layout instead of the whole screen
+// failing; a redirect to sign in (a 401) still goes through. The counts are nice to have: without
+// them the sidebar shows none.
 async function SignedInSidebar() {
   const collapsed = (await cookies()).get(COLLAPSED_COOKIE)?.value === "collapsed";
   try {
-    const [me, counts] = await Promise.all([getMe(), sidebarCounts()]);
-    return <Sidebar me={me} counts={counts} collapsed={collapsed} />;
+    await Promise.all([
+      getMe(),
+      quietly(prefetch(endpointsQuery())),
+      quietly(prefetch(dlqCountsQuery())),
+    ]);
   } catch (error) {
     unstable_rethrow(error);
     return <Sidebar me={null} collapsed={collapsed} />;
   }
+  return (
+    <Hydrate>
+      <LiveSidebar collapsed={collapsed} />
+    </Hydrate>
+  );
 }
 
-async function sidebarCounts(): Promise<SidebarCounts> {
+// A fetch whose failure shouldn't stop the page; a redirect to sign in still goes through.
+async function quietly<T>(fetching: Promise<T>): Promise<T | null> {
   try {
-    const [{ endpoints }, dead] = await Promise.all([
-      apiGet<{ endpoints: Endpoint[] }>("/api/endpoints"),
-      apiGet<DlqCounts>("/api/dlq/counts"),
-    ]);
-    return { endpoints: endpoints.length, dead: dead.total };
+    return await fetching;
   } catch (error) {
     unstable_rethrow(error);
     return null;

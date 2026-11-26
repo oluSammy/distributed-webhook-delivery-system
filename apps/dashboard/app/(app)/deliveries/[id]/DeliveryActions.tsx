@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -77,6 +78,7 @@ function Confirm({
   openNew?: boolean;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -99,10 +101,12 @@ function Confirm({
       }
       setOpen(false);
       toast(done);
+      // Every delivery and the dead-letter queue (its list, its counts in the sidebar) may have
+      // changed: fetch them again where they're shown.
+      queryClient.invalidateQueries({ queryKey: ["deliveries"] });
+      queryClient.invalidateQueries({ queryKey: ["dlq"] });
       if (openNew && body.id) {
         router.push(`/deliveries/${body.id}`);
-      } else {
-        router.refresh();
       }
     } finally {
       setBusy(false);

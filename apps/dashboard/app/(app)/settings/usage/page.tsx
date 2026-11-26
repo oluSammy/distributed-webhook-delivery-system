@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DailyUsage } from "@/components/DailyUsage";
 import { Card } from "@/components/ui/Card";
-import { apiGet } from "@/lib/api";
-import type { Usage } from "@/lib/usage";
+import { prefetch } from "@/lib/prefetch";
+import { usageQuery } from "@/lib/queries";
 import { SettingsHeader } from "../SettingsHeader";
 import { SettingsLoading } from "../SettingsLoading";
 
@@ -24,7 +24,7 @@ const code = "font-mono text-caption";
 
 // Today's events against the daily limit, how the limit works, and the API's other limits.
 async function UsageAndLimits() {
-  const usage = await apiGet<Usage>("/api/usage");
+  const usage = await prefetch(usageQuery());
   return (
     <Card aria-labelledby="usage-h">
       <h2 id="usage-h" className="text-heading font-semibold">

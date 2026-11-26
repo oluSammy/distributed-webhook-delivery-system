@@ -3,13 +3,14 @@ export class RequestError extends Error {
     message: string,
     readonly code: string,
     readonly details: { path: string; message: string }[] = [],
+    readonly status = 0, // the HTTP status, when there was an answer
   ) {
     super(message);
   }
 }
 
 export async function apiRequest<T>(
-  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<T> {
@@ -20,7 +21,7 @@ export async function apiRequest<T>(
   });
   if (response.status === 401) {
     window.location.assign("/sign-in?error=expired");
-    throw new RequestError("Signed out", "unauthorized");
+    throw new RequestError("Signed out", "unauthorized", [], 401);
   }
   const data = (await response.json().catch(() => ({}))) as {
     error?: { code?: string; message?: string; details?: { path: string; message: string }[] };
@@ -30,6 +31,7 @@ export async function apiRequest<T>(
       data.error?.message ?? "That didn't work. Try again.",
       data.error?.code ?? "unknown",
       data.error?.details,
+      response.status,
     );
   }
   return data as T;
@@ -37,4 +39,9 @@ export async function apiRequest<T>(
 
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return apiRequest<T>("POST", path, body);
+}
+
+// A read from the browser, for React Query's queries (lib/queries.ts).
+export function apiGetJson<T>(path: string): Promise<T> {
+  return apiRequest<T>("GET", path);
 }

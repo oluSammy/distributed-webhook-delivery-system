@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Card } from "@/components/ui/Card";
-import { apiGet, getMe } from "@/lib/api";
+import { apiGet } from "@/lib/api";
+import { getMe } from "@/lib/prefetch";
 import type { RetryPolicy } from "@/lib/retry-policy";
 import { OwnersOnly } from "../OwnersOnly";
 import { RetryPolicyForm } from "../RetryPolicyForm";

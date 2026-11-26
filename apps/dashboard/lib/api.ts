@@ -1,7 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { cache } from "react";
 import { PATH_HEADER } from "./path-header";
 
 const apiUrl = process.env.API_URL ?? "http://localhost:8787";
@@ -45,6 +44,3 @@ export type Me = {
   tenants: { id: string; name: string; role: "owner" | "member" }[];
   paused: { workspace: boolean; everyone: boolean }; // sending held, by an operator
 };
-
-// The signed-in person. cache() makes it one request per page view, however many components ask.
-export const getMe = cache(() => apiGet<Me>("/api/me"));

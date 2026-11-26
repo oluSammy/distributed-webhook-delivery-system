@@ -4,7 +4,8 @@ import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { Problem } from "@/components/Problem";
 import { Button } from "@/components/ui/Button";
-import { getMe, type Me } from "@/lib/api";
+import type { Me } from "@/lib/api";
+import { getMe } from "@/lib/prefetch";
 import { NotFoundDetails } from "./NotFoundDetails";
 
 // When a page calls notFound(): apiGet does on a 404, which is also what the API answers for

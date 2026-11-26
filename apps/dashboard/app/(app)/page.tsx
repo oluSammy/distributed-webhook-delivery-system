@@ -18,8 +18,9 @@ import { apiGet } from "@/lib/api";
 import type { DeliveryPage } from "@/lib/deliveries";
 import { type Endpoint, endpointName } from "@/lib/endpoints";
 import { type Onboarding, onboardingDone } from "@/lib/onboarding";
+import { prefetch } from "@/lib/prefetch";
+import { endpointsQuery, usageQuery } from "@/lib/queries";
 import { RANGE_LABELS, type Stats, toRange } from "@/lib/stats";
-import type { Usage } from "@/lib/usage";
 import { LazyDeliveryChart } from "./LazyDeliveryChart";
 import { RangeSwitch } from "./RangeSwitch";
 
@@ -44,9 +45,9 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
   // died, all asked for at the same time.
   const [stats, { endpoints }, { deliveries: died }, usage, onboarding] = await Promise.all([
     apiGet<Stats>(`/api/stats?range=${range}`),
-    apiGet<{ endpoints: Endpoint[] }>("/api/endpoints"),
+    prefetch(endpointsQuery()),
     apiGet<DeliveryPage>("/api/deliveries?state=dead&limit=5"),
-    apiGet<Usage>("/api/usage"),
+    prefetch(usageQuery()),
     apiGet<Onboarding>("/api/onboarding"),
   ]);
   const { succeeded, dead, pending } = stats.deliveries;
