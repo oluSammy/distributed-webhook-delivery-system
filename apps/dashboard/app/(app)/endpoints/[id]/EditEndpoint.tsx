@@ -1,7 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
@@ -20,7 +20,7 @@ export function EditEndpoint({
   onSaved?: () => void;
   onCancel?: () => void;
 }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ export function EditEndpoint({
         readEndpointForm(new FormData(event.currentTarget)),
       );
       toast("Changes saved");
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["endpoints"] });
       onSaved?.();
     } catch (error) {
       setErrors(toFieldErrors(error));

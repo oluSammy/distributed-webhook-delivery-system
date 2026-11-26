@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -11,7 +11,7 @@ import { apiRequest, RequestError } from "@/lib/browser-api";
 // The tenant's name: shown in the sidebar's switcher and to everyone in it. Owners can change it;
 // members see it, without the box to edit.
 export function TenantName({ name, canEdit }: { name: string; canEdit: boolean }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export function TenantName({ name, canEdit }: { name: string; canEdit: boolean }
     try {
       await apiRequest("PATCH", "/api/tenant", { name: next });
       toast("Name saved");
-      router.refresh(); // the sidebar's switcher shows the new name
+      queryClient.invalidateQueries({ queryKey: ["me"] });
     } catch (err) {
       setError(err instanceof RequestError ? err.message : "Couldn't save it. Try again.");
     } finally {

@@ -1,7 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Meter } from "@/components/ui/Meter";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { EndpointHealth } from "@/lib/endpoints";
+import { endpointHealthQuery } from "@/lib/queries";
 import { ProbeWhen } from "./ProbeWhen";
 
 const REFRESH_SECONDS = 15;
@@ -26,40 +28,29 @@ const BREAKER: Record<NonNullable<EndpointHealth["limiter"]>["breaker"], string>
   half_open: "Testing: one probe at a time",
 };
 
-// The Health tab: what the endpoint's limiter knows right now, asked for every 15 seconds while
-// the tab is open. It reads live state, so it isn't part of the page sent from the server.
+// The Health tab: what the endpoint's limiter knows right now, asked for again every 15 seconds
+// while the tab is open (and the browser tab is visible). The banners above use the same query, so
+// they follow along.
 export function HealthPanel({ endpointId }: { endpointId: string }) {
-  const [health, setHealth] = useState<EndpointHealth | null>(null);
-  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
+  const {
+    data: health,
+    dataUpdatedAt,
+    isError,
+    refetch,
+    isFetching,
+  } = useQuery({
+    ...endpointHealthQuery(endpointId),
+    refetchInterval: REFRESH_SECONDS * 1000,
+  });
+  // The clock for "updated N s ago".
   const [now, setNow] = useState(Date.now());
-
-  const load = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/endpoints/${endpointId}/health`);
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
-      setHealth((await response.json()) as EndpointHealth);
-      setUpdatedAt(Date.now());
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [endpointId]);
-
   useEffect(() => {
-    load();
-    const refresh = setInterval(load, REFRESH_SECONDS * 1000);
     const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      clearInterval(refresh);
-      clearInterval(tick);
-    };
-  }, [load]);
+    return () => clearInterval(tick);
+  }, []);
 
   if (!health) {
-    return failed ? (
+    return isError ? (
       <p className="text-fg-2">Couldn't load its health. Trying again shortly.</p>
     ) : (
       <Skeleton className="h-40 w-full rounded-card" />
@@ -71,11 +62,12 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-caption text-fg-3">
-        <span aria-live="polite">
-          Live · updated {updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : 0} s ago ·
-          refreshes every {REFRESH_SECONDS} s{failed && " · the last refresh failed"}
+        {/* Not announced to screen readers each second; the numbers below change in place. */}
+        <span>
+          Live · updated {Math.max(0, Math.round((now - dataUpdatedAt) / 1000))} s ago · refreshes
+          every {REFRESH_SECONDS} s{isError && " · the last refresh failed"}
         </span>
-        <Button size="sm" onClick={load}>
+        <Button size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw aria-hidden />
           Refresh
         </Button>

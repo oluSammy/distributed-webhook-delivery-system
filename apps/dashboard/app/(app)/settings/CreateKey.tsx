@@ -1,7 +1,8 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+
 import { KeyRound, TriangleAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +15,7 @@ import type { CreatedApiKey } from "@/lib/keys";
 
 // "Create key": a name in a dialog, then the key itself, shown only once, with how to use it.
 export function CreateKey() {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
@@ -45,7 +46,7 @@ export function CreateKey() {
       setError(undefined);
       if (created) {
         setCreated(null);
-        router.refresh();
+        queryClient.invalidateQueries({ queryKey: ["keys"] });
       }
     }
   }

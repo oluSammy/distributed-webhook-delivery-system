@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
@@ -10,7 +10,7 @@ import type { ApiKey } from "@/lib/keys";
 
 // Revoke, after saying what it does: code still using the key starts getting 401 straight away.
 export function RevokeKey({ apiKey, label }: { apiKey: ApiKey; label: string }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -21,7 +21,7 @@ export function RevokeKey({ apiKey, label }: { apiKey: ApiKey; label: string }) 
       await apiRequest("DELETE", `/api/keys/${apiKey.id}`);
       toast(`${label} revoked`);
       setOpen(false);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["keys"] });
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "Couldn't revoke it. Try again.");
     } finally {

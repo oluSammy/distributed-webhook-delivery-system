@@ -1,17 +1,19 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Input } from "@/components/ui/Input";
+import { RequestError } from "@/lib/browser-api";
 import { deliveriesPage, NO_FILTERS } from "@/lib/deliveries";
+import { lookupQuery } from "@/lib/queries";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Found = { kind: "endpoint" | "delivery" | "event"; id: string };
-
 export function DeliverySearch() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,19 +28,8 @@ export function DeliverySearch() {
     setBusy(true);
     setProblem(null);
     try {
-      const response = await fetch(`/api/lookup/${id}`);
-      if (response.status === 401) {
-        window.location.assign("/sign-in?error=expired");
-        return;
-      }
-      if (response.status === 404) {
-        setProblem("No delivery, event or endpoint in this workspace has that id.");
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
-      const found = (await response.json()) as Found;
+      // Through React Query, so an id looked up before (here or in the top bar) is known at once.
+      const found = await queryClient.fetchQuery(lookupQuery(id));
       form.reset();
       if (found.kind === "delivery") {
         router.push(`/deliveries/${found.id}`);
@@ -47,8 +38,13 @@ export function DeliverySearch() {
       } else {
         router.push(deliveriesPage({ ...NO_FILTERS, endpointId: found.id }));
       }
-    } catch {
-      setProblem("Couldn't search just now. Try again.");
+    } catch (error) {
+      // 401 already went to sign in (apiGetJson).
+      setProblem(
+        error instanceof RequestError && error.status === 404
+          ? "No delivery, event or endpoint in this workspace has that id."
+          : "Couldn't search just now. Try again.",
+      );
     } finally {
       setBusy(false);
     }

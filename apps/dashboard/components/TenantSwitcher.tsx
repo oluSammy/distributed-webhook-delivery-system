@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import classNames from "classnames";
 import { ChevronsUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,7 @@ import type { Me } from "@/lib/api";
 // compact: only the tenant's initials, for the collapsed sidebar.
 export function TenantSwitcher({ me, compact = false }: { me: Me; compact?: boolean }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const current = me.tenants.find((tenant) => tenant.id === me.tenant_id);
 
@@ -36,6 +38,9 @@ export function TenantSwitcher({ me, compact = false }: { me: Me; compact?: bool
     }
     // Start from the Overview (a delivery open now belongs to the old tenant), and ask the server
     // to render the page again with the new tenant's data.
+    // Nothing cached from the old workspace may show in the new one: empty React Query's cache,
+    // then render again from the server, as the new workspace.
+    queryClient.clear();
     router.push("/");
     router.refresh();
   }

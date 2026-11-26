@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ const SECTIONS: Record<string, string> = {
 export function NotFoundDetails({ me }: { me: Me | null }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const id = pathname.match(UUID)?.[0];
   const section = pathname.split("/")[1] ?? "";
@@ -40,6 +42,8 @@ export function NotFoundDetails({ me }: { me: Me | null }) {
       return;
     }
     // The same address again, now as the other workspace.
+    // Nothing cached from the old workspace may show in the new one.
+    queryClient.clear();
     router.refresh();
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Plus, TriangleAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -39,7 +39,7 @@ export function verifyWebhook(headers, rawBody, secret) {
 
 // "Create endpoint": a form in a dialog, then, once created, its signing secret, shown only once.
 export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
     setOpen(next);
     if (!next && created) {
       setCreated(null);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["endpoints"] });
     }
     if (!next) {
       setErrors({});

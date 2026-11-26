@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -24,7 +24,7 @@ type Key = (typeof FIELDS)[number]["key"];
 // The retry policy: owners edit it, with a sentence and the resulting schedule, both following
 // what they type; members see the sentence and the schedule.
 export function RetryPolicyForm({ policy, canEdit }: { policy: RetryPolicy; canEdit: boolean }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [values, setValues] = useState(() => toFormValues(policy));
   const [errors, setErrors] = useState<Partial<Record<Key | "form", string>>>({});
@@ -43,7 +43,7 @@ export function RetryPolicyForm({ policy, canEdit }: { policy: RetryPolicy; canE
     try {
       await apiRequest("PUT", "/api/retry-policy", draft);
       toast("Retry policy saved");
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["retry-policy"] });
     } catch (err) {
       setErrors(toErrors(err));
     } finally {

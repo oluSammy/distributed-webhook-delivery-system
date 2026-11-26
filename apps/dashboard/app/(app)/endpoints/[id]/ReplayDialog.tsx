@@ -1,7 +1,7 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { History, TriangleAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -22,7 +22,7 @@ const HOUR = 3_600_000;
 // deliveries wait, like any other, until sending starts again. The API does it a page at a time; this keeps
 // calling with the cursor until it's done, and shows how many so far.
 export function ReplayDialog({ endpoint }: { endpoint: Endpoint }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [range, setRange] = useState<Range>("hour");
@@ -76,7 +76,7 @@ export function ReplayDialog({ endpoint }: { endpoint: Endpoint }) {
         `Replay queued ${total.toLocaleString("en")} ${total === 1 ? "delivery" : "deliveries"}`,
       );
       setOpen(false);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["deliveries"] });
     } catch (err) {
       setError(err instanceof RequestError ? err.message : "The replay stopped. Try again.");
     } finally {

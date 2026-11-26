@@ -1,14 +1,19 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { Webhook } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { EndpointState } from "@/components/EndpointState";
 import { LocalTime } from "@/components/LocalTime";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { Tag } from "@/components/ui/Tag";
 import { type Endpoint, successRate } from "@/lib/endpoints";
 import { truncateMiddle } from "@/lib/format";
+import { endpointsQuery } from "@/lib/queries";
+import { CreateEndpoint } from "./CreateEndpoint";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -27,8 +32,12 @@ const URL_LENGTH = 40;
 
 // The tenant's endpoints, with chips to show one state. A tenant has few endpoints, so all of
 // them come at once and the chips filter here, in the browser.
-export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
+export function EndpointList() {
   const [filter, setFilter] = useState<Filter>("all");
+  const endpoints = useQuery(endpointsQuery()).data?.endpoints ?? [];
+  if (endpoints.length === 0) {
+    return <NoEndpoints />;
+  }
   const shown = filter === "all" ? endpoints : endpoints.filter((e) => e.state === filter);
   const count = (value: Filter) =>
     value === "all" ? endpoints.length : endpoints.filter((e) => e.state === value).length;
@@ -138,5 +147,19 @@ function Success({ endpoint }: { endpoint: Endpoint }) {
       <span className={`font-medium ${color}`}>{rate}</span>
       {pending > 0 && <span className="text-fg-3"> · {pending} pending</span>}
     </span>
+  );
+}
+
+function NoEndpoints() {
+  return (
+    <Card className="flex flex-col items-center gap-3 py-12 text-center">
+      <Webhook aria-hidden className="size-6 text-fg-3" />
+      <h2 className="text-heading font-semibold">No endpoints yet</h2>
+      <p className="max-w-md text-fg-2">
+        An endpoint is a URL on your customer's server. Add one, choose the event types it should
+        get, and every matching event is signed and delivered to it, with retries when it's down.
+      </p>
+      <CreateEndpoint size="lg" />
+    </Card>
   );
 }

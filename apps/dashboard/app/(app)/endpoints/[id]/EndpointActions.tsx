@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pause, Play, Send, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +16,7 @@ import { apiPost, apiRequest, RequestError } from "@/lib/browser-api";
 import type { DeliveryDetail } from "@/lib/deliveries";
 import { type Endpoint, endpointName } from "@/lib/endpoints";
 import { formatDuration } from "@/lib/format";
+import { deliveryQuery } from "@/lib/queries";
 import { EditEndpointDialog } from "./EditEndpoint";
 import { ReplayDialog } from "./ReplayDialog";
 import { RotateSecret } from "./RotateSecret";
@@ -39,10 +41,19 @@ const WATCH_SECONDS = 30;
 // Sends a test event, then watches its delivery until the first attempt is recorded, and shows
 // what the endpoint answered.
 function SendTest({ endpoint }: { endpoint: Endpoint }) {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [deliveryId, setDeliveryId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { result, gaveUp } = useFirstAttempt(deliveryId);
+  const resultId = result?.id;
+
+  // Once the result is in, Recent deliveries shows the test as delivered (or failed), not pending.
+  useEffect(() => {
+    if (resultId) {
+      queryClient.invalidateQueries({ queryKey: ["deliveries", "recent", endpoint.id] });
+    }
+  }, [resultId, queryClient, endpoint.id]);
 
   async function send() {
     setError(null);
@@ -50,6 +61,8 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
     try {
       const sent = await apiPost<{ delivery_id: string }>(`/api/endpoints/${endpoint.id}/test`);
       setDeliveryId(sent.delivery_id);
+      // The new test delivery belongs in this endpoint's Recent deliveries.
+      queryClient.invalidateQueries({ queryKey: ["deliveries", "recent", endpoint.id] });
     } catch (err) {
       setError(err instanceof RequestError ? err.message : "Couldn't send the test. Try again.");
     }
@@ -106,34 +119,29 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
 
 // Watches a delivery once a second until its first attempt is recorded, for up to 30 seconds.
 // result: the delivery with that attempt; gaveUp: 30 seconds passed without one. A new id (Send
-// again) starts afresh; null stops watching.
+// again) starts afresh; null stops watching. The checks are the delivery's own query, so its page,
+// if opened, shows the same.
 function useFirstAttempt(deliveryId: string | null) {
-  const [result, setResult] = useState<DeliveryDetail | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
+  const { data } = useQuery({
+    ...deliveryQuery(deliveryId ?? ""),
+    enabled: deliveryId !== null,
+    refetchInterval: (query) =>
+      (query.state.data?.attempts.length ?? 0) > 0 || gaveUp ? false : 1000,
+  });
 
+  // The 30 seconds, as a timer of its own: the checks above stop with it.
   useEffect(() => {
-    setResult(null);
     setGaveUp(false);
     if (!deliveryId) {
       return;
     }
-    let seconds = 0;
-    const timer = setInterval(async () => {
-      seconds += 1;
-      const response = await fetch(`/api/deliveries/${deliveryId}`);
-      const delivery = response.ok ? ((await response.json()) as DeliveryDetail) : null;
-      if (delivery && delivery.attempts.length > 0) {
-        setResult(delivery);
-        clearInterval(timer);
-      } else if (seconds >= WATCH_SECONDS) {
-        setGaveUp(true);
-        clearInterval(timer);
-      }
-    }, 1000);
-    return () => clearInterval(timer);
+    const timer = setTimeout(() => setGaveUp(true), WATCH_SECONDS * 1000);
+    return () => clearTimeout(timer);
   }, [deliveryId]);
 
-  return { result, gaveUp };
+  const result = deliveryId && data && data.attempts.length > 0 ? data : null;
+  return { result, gaveUp: gaveUp && !result };
 }
 
 // What the endpoint answered: delivered or failed, the status or error, the time taken and the
@@ -168,7 +176,7 @@ export function PauseOrResume({
   size?: "sm" | "md";
   variant?: "secondary" | "primary";
 }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const paused = endpoint.state === "paused";
@@ -178,7 +186,9 @@ export function PauseOrResume({
     try {
       await apiPost(`/api/endpoints/${endpoint.id}/${paused ? "resume" : "pause"}`);
       toast(paused ? "Endpoint resumed" : "Endpoint paused");
-      router.refresh();
+      // The endpoint (its state, health, the list) and its deliveries (parked or let go).
+      queryClient.invalidateQueries({ queryKey: ["endpoints"] });
+      queryClient.invalidateQueries({ queryKey: ["deliveries"] });
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "That didn't work. Try again.");
     } finally {
@@ -221,6 +231,7 @@ export function PauseOrResume({
 // cancelled. Its history stays.
 function DeleteEndpoint({ endpoint }: { endpoint: Endpoint }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -238,8 +249,9 @@ function DeleteEndpoint({ endpoint }: { endpoint: Endpoint }) {
           ? `${name} deleted, and ${cancelled_deliveries.toLocaleString("en")} waiting ${cancelled_deliveries === 1 ? "delivery" : "deliveries"} cancelled`
           : `${name} deleted`,
       );
+      queryClient.invalidateQueries({ queryKey: ["endpoints"] });
+      queryClient.invalidateQueries({ queryKey: ["deliveries"] });
       router.push("/endpoints");
-      router.refresh();
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "That didn't work. Try again.");
       setBusy(false);
