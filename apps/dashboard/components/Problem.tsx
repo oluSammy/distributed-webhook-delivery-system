@@ -19,7 +19,7 @@ export function Problem({
       <Icon aria-hidden className="size-8 text-fg-3" />
       <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
       <div className="text-fg-2">{children}</div>
-      <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>
+      {actions && <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>}
     </section>
   );
 }
