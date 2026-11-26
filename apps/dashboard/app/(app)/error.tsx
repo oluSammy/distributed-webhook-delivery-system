@@ -62,8 +62,12 @@ function Unreachable({ check, retry }: { check: () => Promise<Cause>; retry: () 
 
   const tryNow = useCallback(async () => {
     setBusy(true);
-    const cause = await check();
-    setBusy(false);
+    let cause: Cause;
+    try {
+      cause = await check();
+    } finally {
+      setBusy(false);
+    }
     if (cause === "crash") {
       // The service answers again: load the page again. If it fails once more, this error page
       // comes back and checks afresh.

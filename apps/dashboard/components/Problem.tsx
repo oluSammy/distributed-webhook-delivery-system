@@ -17,7 +17,7 @@ export function Problem({
   return (
     <section className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
       <Icon aria-hidden className="size-8 text-fg-3" />
-      <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-headline font-semibold tracking-tight">{title}</h1>
       <div className="text-fg-2">{children}</div>
       {actions && <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>}
     </section>

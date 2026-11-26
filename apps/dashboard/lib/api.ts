@@ -6,6 +6,8 @@ import { PATH_HEADER } from "./path-header";
 
 const apiUrl = process.env.API_URL ?? "http://localhost:8787";
 
+const TIMEOUT_MS = 10_000;
+
 // GETs from the API Worker on the server, as the signed-in person: their session cookie goes
 // along, so the API decides what they may see. A 401 (signed out, or the session ended) goes to the
 // sign-in page.
@@ -13,6 +15,7 @@ export async function apiGet<T>(path: string): Promise<T> {
   const session = (await cookies()).get("session");
   const response = await fetch(`${apiUrl}${path}`, {
     headers: session ? { cookie: `session=${session.value}` } : {},
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (response.status === 401) {

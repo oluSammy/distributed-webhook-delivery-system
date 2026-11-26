@@ -41,14 +41,12 @@ const WATCH_SECONDS = 30;
 function SendTest({ endpoint }: { endpoint: Endpoint }) {
   const [open, setOpen] = useState(false);
   const [deliveryId, setDeliveryId] = useState<string | null>(null);
-  const [result, setResult] = useState<DeliveryDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [gaveUp, setGaveUp] = useState(false);
+  const { result, gaveUp } = useFirstAttempt(deliveryId);
 
   async function send() {
     setError(null);
-    setResult(null);
-    setGaveUp(false);
+    setDeliveryId(null);
     try {
       const sent = await apiPost<{ delivery_id: string }>(`/api/endpoints/${endpoint.id}/test`);
       setDeliveryId(sent.delivery_id);
@@ -57,8 +55,65 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
     }
   }
 
-  // Asks for the delivery once a second until its first attempt is in.
+  function close(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setDeliveryId(null);
+      setError(null);
+    }
+  }
+
+  const waiting = deliveryId !== null && !result && !gaveUp;
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogTrigger asChild>
+        <Button disabled={endpoint.state !== "active"}>
+          <Send aria-hidden />
+          Send test event
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Send a test event"
+        description={`One signed webhook.test event goes to ${endpointName(endpoint)} only, like any other delivery. It doesn't count as one of your events.`}
+      >
+        <div aria-live="polite" className="flex flex-col gap-3">
+          {waiting && <p className="text-fg-2">Sending to {new URL(endpoint.url).host}…</p>}
+          {result?.attempts[0] && <TestResult attempt={result.attempts[0]} />}
+          {gaveUp && <p className="text-fg-2">No answer yet. It keeps trying in the background.</p>}
+          {error && (
+            <p role="alert" className="text-small text-dead">
+              {error}
+            </p>
+          )}
+          {deliveryId && (result || gaveUp) && (
+            <Link href={`/deliveries/${deliveryId}`} className="text-accent hover:underline">
+              Open the delivery
+            </Link>
+          )}
+        </div>
+        <div className="flex justify-end gap-2">
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+          <Button variant="primary" onClick={send} disabled={waiting}>
+            {deliveryId ? "Send again" : "Send test event"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Watches a delivery once a second until its first attempt is recorded, for up to 30 seconds.
+// result: the delivery with that attempt; gaveUp: 30 seconds passed without one. A new id (Send
+// again) starts afresh; null stops watching.
+function useFirstAttempt(deliveryId: string | null) {
+  const [result, setResult] = useState<DeliveryDetail | null>(null);
+  const [gaveUp, setGaveUp] = useState(false);
+
   useEffect(() => {
+    setResult(null);
+    setGaveUp(false);
     if (!deliveryId) {
       return;
     }
@@ -78,72 +133,29 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
     return () => clearInterval(timer);
   }, [deliveryId]);
 
-  function close(next: boolean) {
-    setOpen(next);
-    if (!next) {
-      setDeliveryId(null);
-      setResult(null);
-      setError(null);
-      setGaveUp(false);
-    }
-  }
+  return { result, gaveUp };
+}
 
-  const attempt = result?.attempts[0];
-  const waiting = deliveryId !== null && !result && !gaveUp;
+// What the endpoint answered: delivered or failed, the status or error, the time taken and the
+// body.
+function TestResult({ attempt }: { attempt: DeliveryDetail["attempts"][number] }) {
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogTrigger asChild>
-        <Button disabled={endpoint.state !== "active"}>
-          <Send aria-hidden />
-          Send test event
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        title="Send a test event"
-        description={`One signed webhook.test event goes to ${endpointName(endpoint)} only, like any other delivery. It doesn't count as one of your events.`}
-      >
-        <div aria-live="polite" className="flex flex-col gap-3">
-          {waiting && <p className="text-fg-2">Sending to {new URL(endpoint.url).host}…</p>}
-          {attempt && (
-            <>
-              <div className="flex flex-wrap items-center gap-3">
-                <Badge tone={attempt.outcome === "success" ? "ok" : "fail"}>
-                  {attempt.outcome === "success" ? "Delivered" : "Failed"}
-                </Badge>
-                <span className="font-mono text-[12.5px]">
-                  {attempt.response_status ?? attempt.error_kind}
-                </span>
-                {attempt.latency_ms !== null && (
-                  <span className="text-fg-3">{formatDuration(attempt.latency_ms)}</span>
-                )}
-              </div>
-              {attempt.response_body && (
-                <CodeBlock code={attempt.response_body} copyLabel="Copy response body" />
-              )}
-            </>
-          )}
-          {gaveUp && <p className="text-fg-2">No answer yet. It keeps trying in the background.</p>}
-          {error && (
-            <p role="alert" className="text-[13px] text-dead">
-              {error}
-            </p>
-          )}
-          {deliveryId && (result || gaveUp) && (
-            <Link href={`/deliveries/${deliveryId}`} className="text-accent hover:underline">
-              Open the delivery
-            </Link>
-          )}
-        </div>
-        <div className="flex justify-end gap-2">
-          <DialogClose asChild>
-            <Button>Done</Button>
-          </DialogClose>
-          <Button variant="primary" onClick={send} disabled={waiting}>
-            {deliveryId ? "Send again" : "Send test event"}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge tone={attempt.outcome === "success" ? "ok" : "fail"}>
+          {attempt.outcome === "success" ? "Delivered" : "Failed"}
+        </Badge>
+        <span className="font-mono text-caption">
+          {attempt.response_status ?? attempt.error_kind}
+        </span>
+        {attempt.latency_ms !== null && (
+          <span className="text-fg-3">{formatDuration(attempt.latency_ms)}</span>
+        )}
+      </div>
+      {attempt.response_body && (
+        <CodeBlock code={attempt.response_body} copyLabel="Copy response body" />
+      )}
+    </>
   );
 }
 

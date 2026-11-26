@@ -44,13 +44,13 @@ export function FindById({
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
-          className="pl-9 font-mono text-[12.5px]"
+          className="pl-9 font-mono text-caption"
         />
         {invalid && (
           <p
             id="find-hint"
             role="alert"
-            className="absolute top-full left-0 z-10 mt-1 rounded-lg bg-card px-2.5 py-1.5 text-[12.5px] text-dead shadow-card"
+            className="absolute top-full left-0 z-10 mt-1 rounded-lg bg-card px-3 py-2 text-caption text-dead shadow-card"
           >
             Paste a full id, like 01a2039b-…-61d4.
           </p>

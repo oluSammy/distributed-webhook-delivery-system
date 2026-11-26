@@ -50,6 +50,8 @@
     0 1px 2px light-dark(rgba(14, 17, 22, 0.05), rgba(0, 0, 0, 0.3)),
     0 10px 30px -12px light-dark(rgba(14, 17, 22, 0.18), rgba(0, 0, 0, 0.6));
 
+  --shadow-pop: 0 30px 80px -20px light-dark(rgba(14, 17, 22, 0.32), rgba(3, 5, 9, 0.75));
+
   --shiki-foreground: var(--fg);
   --shiki-background: transparent;
   --shiki-token-keyword: light-dark(#0369a1, #7dd3fc);
@@ -80,6 +82,20 @@
       @slot;
     }
   }
+}
+
+/* Text sizes, in rem: multiples of the browser's own font size (16px unless the reader sets it
+   larger), so text follows that setting; pixels wouldn't. Each is named for where it's mostly
+   used; the px is its size at the default. text-xs (12px) is Tailwind's own. */
+@theme {
+  --text-micro: 0.71875rem; /* 11.5px: group titles, counts, eyebrows */
+  --text-caption: 0.78125rem; /* 12.5px: help text, notes, ids, code */
+  --text-small: 0.8125rem; /* 13px: labels, secondary lines, small buttons */
+  --text-body: 0.84375rem; /* 13.5px: sidebar links, banners, buttons */
+  --text-heading: 0.9375rem; /* 15px: card headings */
+  --text-title: 1.0625rem; /* 17px: dialog titles, the brand */
+  --text-headline: 1.375rem; /* 22px: page titles ("page" would clash with the colour --color-page) */
+  --text-display: 1.75rem; /* 28px: big numbers, the sign-in heading */
 }
 
 /* Tailwind class names for the colours above: bg-card, text-fg-2, border-line, text-dead... */
@@ -122,6 +138,7 @@
   --radius-inset: 14px;
 
   --shadow-card: var(--shadow);
+  --shadow-dialog: var(--shadow-pop);
 
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --animate-drawer-in: drawer-in 320ms var(--ease-drawer) both;

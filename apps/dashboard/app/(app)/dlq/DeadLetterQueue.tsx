@@ -13,7 +13,7 @@ import { Table, Td, Th } from "@/components/ui/Table";
 import { Tag } from "@/components/ui/Tag";
 import { useToast } from "@/components/ui/Toast";
 import { apiPost } from "@/lib/browser-api";
-import { type DeadPage, type DlqCounts, dlqPath, reasonLabel } from "@/lib/dlq";
+import { type DeadDelivery, type DeadPage, type DlqCounts, dlqPath, reasonLabel } from "@/lib/dlq";
 
 // The API's limits for one bulk call: 100 chosen ids, or 1,000 matching ones.
 const IDS_PER_CALL = 100;
@@ -26,8 +26,13 @@ function deliveryCount(count: number): string {
   return `${count.toLocaleString("en")} ${count === 1 ? "delivery" : "deliveries"}`;
 }
 
+function endpointLabel(row: DeadDelivery): string {
+  return row.endpoint_description || row.endpoint_url || "Deleted endpoint";
+}
+
 // The dead-letter queue: reason chips, the table with checkboxes, and bulk Redeliver or Discard
-// for the rows chosen or for everything matching the chosen reason.
+// for the rows chosen or for everything matching the chosen reason. This part holds the state;
+// the pieces below draw it.
 export function DeadLetterQueue({
   first,
   counts,
@@ -90,34 +95,8 @@ export function DeadLetterQueue({
     setCursor(next.next_cursor);
   }
 
-  // Sends the action for the chosen rows, 100 ids per call, or for everything matching, 1,000
-  // per call until a call finds fewer (then none are left). Returns how many it did.
-  async function run(action: Action): Promise<number> {
-    const filters = reason ? { reason } : {};
-    let done = 0;
-    if (allMatching) {
-      for (;;) {
-        const { deliveries } = await apiPost<{ deliveries: unknown[] }>(`/api/dlq/${action}`, {
-          ...filters,
-          limit: MATCHING_PER_CALL,
-        });
-        done += deliveries.length;
-        if (deliveries.length < MATCHING_PER_CALL) {
-          return done;
-        }
-      }
-    }
-    const ids = [...selected];
-    for (let start = 0; start < ids.length; start += IDS_PER_CALL) {
-      const { deliveries } = await apiPost<{ deliveries: unknown[] }>(`/api/dlq/${action}`, {
-        ids: ids.slice(start, start + IDS_PER_CALL),
-        limit: IDS_PER_CALL,
-      });
-      done += deliveries.length;
-    }
-    return done;
-  }
-
+  // One row's Redeliver: no confirmation, since nothing is lost: the dead one stays as history and
+  // a new delivery starts. The page then renders again without it.
   async function redeliverOne(id: string) {
     setRedelivering(id);
     try {
@@ -137,7 +116,10 @@ export function DeadLetterQueue({
     }
     setBusy(true);
     try {
-      const done = await run(confirming);
+      const done = await runBulk(
+        confirming,
+        allMatching ? { matching: reason } : { ids: [...selected] },
+      );
       toast(`${confirming === "redeliver" ? "Redelivered" : "Discarded"} ${deliveryCount(done)}`);
       setConfirming(null);
       clear();
@@ -151,47 +133,17 @@ export function DeadLetterQueue({
 
   return (
     <div className="flex flex-col gap-4">
-      <fieldset className="flex flex-wrap gap-2">
-        <legend className="sr-only">Filter by reason</legend>
-        <Chip pressed={reason === null} count={counts.total} onClick={() => router.push("/dlq")}>
-          All
-        </Chip>
-        {counts.reasons.map((row) => (
-          <Chip
-            key={row.reason}
-            pressed={reason === row.reason}
-            count={row.count}
-            onClick={() => router.push(`/dlq?reason=${encodeURIComponent(row.reason)}`)}
-          >
-            {reasonLabel(row.reason)}
-          </Chip>
-        ))}
-      </fieldset>
+      <ReasonChips counts={counts} reason={reason} />
 
       {chosen > 0 && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center gap-3 rounded-inset border border-accent-line bg-accent-soft px-4 py-2.5"
-        >
-          <strong className="tabular-nums">{chosen.toLocaleString("en")} chosen</strong>
-          {everyRowChosen && !allMatching && matching > rows.length && (
-            <Button size="sm" variant="ghost" onClick={() => setAllMatching(true)}>
-              Choose all {matching.toLocaleString("en")} matching
-            </Button>
-          )}
-          <Button size="sm" variant="ghost" onClick={clear}>
-            Clear
-          </Button>
-          <span className="ml-auto flex gap-2">
-            <Button size="sm" onClick={() => setConfirming("discard")}>
-              Discard
-            </Button>
-            <Button size="sm" variant="primary" onClick={() => setConfirming("redeliver")}>
-              <RotateCcw aria-hidden />
-              Redeliver
-            </Button>
-          </span>
-        </div>
+        <ChosenBar
+          chosen={chosen}
+          offerAll={everyRowChosen && !allMatching && matching > rows.length}
+          matching={matching}
+          onChooseAll={() => setAllMatching(true)}
+          onClear={clear}
+          onAsk={setConfirming}
+        />
       )}
 
       {rows.length === 0 ? (
@@ -230,56 +182,15 @@ export function DeadLetterQueue({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id}>
-                  <Td>
-                    <input
-                      type="checkbox"
-                      aria-label={`Choose ${row.event_type} to ${row.endpoint_description || row.endpoint_url}`}
-                      checked={allMatching || selected.has(row.id)}
-                      onChange={() => toggle(row.id)}
-                      className="size-4.5 accent-accent"
-                    />
-                  </Td>
-                  <Td>
-                    <LocalTime iso={row.finished_at} />
-                  </Td>
-                  <Td>
-                    <Tag>{row.event_type}</Tag>
-                  </Td>
-                  <Td>
-                    <span title={row.endpoint_url ?? undefined}>
-                      {row.endpoint_description || row.endpoint_url || "Deleted endpoint"}
-                    </span>
-                  </Td>
-                  <Td>
-                    <Badge tone="dead" icon={OctagonX}>
-                      {reasonLabel(row.failure_reason)}
-                    </Badge>
-                  </Td>
-                  <Td align="right" className="tabular-nums">
-                    {row.attempt_count}
-                  </Td>
-                  <Td>
-                    <span className="font-mono text-[12.5px]">
-                      {row.last_status ?? row.last_error_kind ?? "—"}
-                    </span>
-                  </Td>
-                  <Td align="right">
-                    <span className="inline-flex gap-1.5">
-                      <Button size="sm" asChild>
-                        <Link href={`/deliveries/${row.id}`}>Open</Link>
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => redeliverOne(row.id)}
-                        disabled={redelivering !== null || busy}
-                        aria-label={`Redeliver ${row.event_type} to ${row.endpoint_description || row.endpoint_url || "a deleted endpoint"}`}
-                      >
-                        {redelivering === row.id ? "Redelivering…" : "Redeliver"}
-                      </Button>
-                    </span>
-                  </Td>
-                </tr>
+                <DeadRow
+                  key={row.id}
+                  row={row}
+                  chosen={allMatching || selected.has(row.id)}
+                  onToggle={() => toggle(row.id)}
+                  redelivering={redelivering === row.id}
+                  canRedeliver={redelivering === null && !busy}
+                  onRedeliver={() => redeliverOne(row.id)}
+                />
               ))}
             </tbody>
           </Table>
@@ -292,39 +203,228 @@ export function DeadLetterQueue({
           </div>
         </>
       )}
-      <p className="text-[12.5px] text-fg-3">
+      <p className="text-caption text-fg-3">
         Redeliver sends the same event to the same endpoint again, as a new delivery with a fresh
         set of attempts. Discard takes it out of this list and sends nothing. Either way it stays in
         the history.
       </p>
 
-      <Dialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
-        {confirming && (
-          <DialogContent
-            title={`${confirming === "redeliver" ? "Redeliver" : "Discard"} ${deliveryCount(chosen)}?`}
-            description={
-              confirming === "redeliver"
-                ? "Each starts again as a new delivery of the same event to the same endpoint, with a fresh set of attempts."
-                : "They leave the dead-letter queue and nothing is sent. They stay in the history."
-            }
-          >
-            <div className="flex justify-end gap-2">
-              <DialogClose asChild>
-                <Button>Keep them</Button>
-              </DialogClose>
-              <Button
-                variant={confirming === "discard" ? "danger" : "primary"}
-                onClick={confirm}
-                disabled={busy}
-              >
-                {busy
-                  ? "Working…"
-                  : `${confirming === "redeliver" ? "Redeliver" : "Discard"} ${chosen.toLocaleString("en")}`}
-              </Button>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
+      <ConfirmBulk
+        action={confirming}
+        count={chosen}
+        busy={busy}
+        onConfirm={confirm}
+        onCancel={() => setConfirming(null)}
+      />
     </div>
+  );
+}
+
+// Sends an action for the chosen ids, 100 per call, or for everything matching a reason (or all,
+// with null), 1,000 per call until a call finds fewer, so none are left. One call at a time: each
+// "matching" call takes the next ones still in the queue. Returns how many it did.
+async function runBulk(
+  action: Action,
+  target: { ids: string[] } | { matching: string | null },
+): Promise<number> {
+  let done = 0;
+  if ("matching" in target) {
+    const filters = target.matching ? { reason: target.matching } : {};
+    for (;;) {
+      const { deliveries } = await apiPost<{ deliveries: unknown[] }>(`/api/dlq/${action}`, {
+        ...filters,
+        limit: MATCHING_PER_CALL,
+      });
+      done += deliveries.length;
+      if (deliveries.length < MATCHING_PER_CALL) {
+        return done;
+      }
+    }
+  }
+  for (let start = 0; start < target.ids.length; start += IDS_PER_CALL) {
+    const { deliveries } = await apiPost<{ deliveries: unknown[] }>(`/api/dlq/${action}`, {
+      ids: target.ids.slice(start, start + IDS_PER_CALL),
+      limit: IDS_PER_CALL,
+    });
+    done += deliveries.length;
+  }
+  return done;
+}
+
+// A chip per reason, with its count; the address keeps the choice (?reason=).
+function ReasonChips({ counts, reason }: { counts: DlqCounts; reason: string | null }) {
+  const router = useRouter();
+  return (
+    <fieldset className="flex flex-wrap gap-2">
+      <legend className="sr-only">Filter by reason</legend>
+      <Chip pressed={reason === null} count={counts.total} onClick={() => router.push("/dlq")}>
+        All
+      </Chip>
+      {counts.reasons.map((row) => (
+        <Chip
+          key={row.reason}
+          pressed={reason === row.reason}
+          count={row.count}
+          onClick={() => router.push(`/dlq?reason=${encodeURIComponent(row.reason)}`)}
+        >
+          {reasonLabel(row.reason)}
+        </Chip>
+      ))}
+    </fieldset>
+  );
+}
+
+// "3 chosen", with the offer to choose every match when the whole page is chosen, and the bulk
+// buttons.
+function ChosenBar({
+  chosen,
+  offerAll,
+  matching,
+  onChooseAll,
+  onClear,
+  onAsk,
+}: {
+  chosen: number;
+  offerAll: boolean;
+  matching: number;
+  onChooseAll: () => void;
+  onClear: () => void;
+  onAsk: (action: Action) => void;
+}) {
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-3 rounded-inset border border-accent-line bg-accent-soft px-4 py-2.5"
+    >
+      <strong className="tabular-nums">{chosen.toLocaleString("en")} chosen</strong>
+      {offerAll && (
+        <Button size="sm" variant="ghost" onClick={onChooseAll}>
+          Choose all {matching.toLocaleString("en")} matching
+        </Button>
+      )}
+      <Button size="sm" variant="ghost" onClick={onClear}>
+        Clear
+      </Button>
+      <span className="ml-auto flex gap-2">
+        <Button size="sm" onClick={() => onAsk("discard")}>
+          Discard
+        </Button>
+        <Button size="sm" variant="primary" onClick={() => onAsk("redeliver")}>
+          <RotateCcw aria-hidden />
+          Redeliver
+        </Button>
+      </span>
+    </div>
+  );
+}
+
+function DeadRow({
+  row,
+  chosen,
+  onToggle,
+  redelivering,
+  canRedeliver,
+  onRedeliver,
+}: {
+  row: DeadDelivery;
+  chosen: boolean;
+  onToggle: () => void;
+  redelivering: boolean;
+  canRedeliver: boolean;
+  onRedeliver: () => void;
+}) {
+  return (
+    <tr>
+      <Td>
+        <input
+          type="checkbox"
+          aria-label={`Choose ${row.event_type} to ${endpointLabel(row)}`}
+          checked={chosen}
+          onChange={onToggle}
+          className="size-4.5 accent-accent"
+        />
+      </Td>
+      <Td>
+        <LocalTime iso={row.finished_at} />
+      </Td>
+      <Td>
+        <Tag>{row.event_type}</Tag>
+      </Td>
+      <Td>
+        <span title={row.endpoint_url ?? undefined}>{endpointLabel(row)}</span>
+      </Td>
+      <Td>
+        <Badge tone="dead" icon={OctagonX}>
+          {reasonLabel(row.failure_reason)}
+        </Badge>
+      </Td>
+      <Td align="right" className="tabular-nums">
+        {row.attempt_count}
+      </Td>
+      <Td>
+        <span className="font-mono text-caption">
+          {row.last_status ?? row.last_error_kind ?? "—"}
+        </span>
+      </Td>
+      <Td align="right">
+        <span className="inline-flex gap-1.5">
+          <Button size="sm" asChild>
+            <Link href={`/deliveries/${row.id}`}>Open</Link>
+          </Button>
+          <Button
+            size="sm"
+            onClick={onRedeliver}
+            disabled={!canRedeliver}
+            aria-label={`Redeliver ${row.event_type} to ${endpointLabel(row)}`}
+          >
+            {redelivering ? "Redelivering…" : "Redeliver"}
+          </Button>
+        </span>
+      </Td>
+    </tr>
+  );
+}
+
+// "Redeliver 37 deliveries?", saying what happens, with the count on the button.
+function ConfirmBulk({
+  action,
+  count,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  action: Action | null;
+  count: number;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const verb = action === "redeliver" ? "Redeliver" : "Discard";
+  return (
+    <Dialog open={action !== null} onOpenChange={(open) => !open && onCancel()}>
+      {action && (
+        <DialogContent
+          title={`${verb} ${deliveryCount(count)}?`}
+          description={
+            action === "redeliver"
+              ? "Each starts again as a new delivery of the same event to the same endpoint, with a fresh set of attempts."
+              : "They leave the dead-letter queue and nothing is sent. They stay in the history."
+          }
+        >
+          <div className="flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button>Keep them</Button>
+            </DialogClose>
+            <Button
+              variant={action === "discard" ? "danger" : "primary"}
+              onClick={onConfirm}
+              disabled={busy}
+            >
+              {busy ? "Working…" : `${verb} ${count.toLocaleString("en")}`}
+            </Button>
+          </div>
+        </DialogContent>
+      )}
+    </Dialog>
   );
 }
