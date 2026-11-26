@@ -28,7 +28,7 @@ export function TypeFilter({ value, types }: { value: string | null; types: stri
             key={type}
             pressed={value === type}
             onClick={() => choose(type)}
-            className="font-mono text-[12.5px]"
+            className="font-mono text-caption"
           >
             {type}
           </Chip>

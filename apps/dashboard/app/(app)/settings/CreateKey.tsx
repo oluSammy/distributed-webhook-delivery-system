@@ -70,7 +70,7 @@ export function CreateKey() {
           </Banner>
           <CodeBlock code={created.key} copyLabel="Copy API key" />
           <div>
-            <p className="mb-2 text-[13px] font-medium">Send an event with it</p>
+            <p className="mb-2 text-small font-medium">Send an event with it</p>
             <CodeBlock
               language="bash"
               copyLabel="Copy command"

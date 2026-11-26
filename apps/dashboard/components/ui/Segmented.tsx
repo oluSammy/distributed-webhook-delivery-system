@@ -27,7 +27,7 @@ export function Segmented<Value extends string>({
           key={option.value}
           value={option.value}
           className={
-            "h-8 min-w-11.5 cursor-pointer rounded-full px-3 text-[13px] text-fg-2 " +
+            "h-8 min-w-11.5 cursor-pointer rounded-full px-3 text-small text-fg-2 " +
             "data-[state=on]:bg-accent-soft data-[state=on]:text-fg " +
             "data-[state=on]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
           }

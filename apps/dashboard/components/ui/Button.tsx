@@ -10,8 +10,8 @@ const variants = {
 };
 
 const sizes = {
-  sm: "min-h-7.5 px-2.5 text-[12.5px]",
-  md: "min-h-9 px-3.5 text-[13.5px]",
+  sm: "min-h-7.5 px-2.5 text-caption",
+  md: "min-h-9 px-3.5 text-body",
   lg: "min-h-11 px-5 text-sm",
 };
 

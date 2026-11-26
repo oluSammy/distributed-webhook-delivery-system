@@ -15,7 +15,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       <body>
         <title>Something went wrong · Webhooks</title>
         <main className="mx-auto flex max-w-lg flex-col items-center gap-3 px-5 py-24 text-center">
-          <h1 className="text-[22px] font-semibold">Something went wrong</h1>
+          <h1 className="text-page font-semibold">Something went wrong</h1>
           <p className="text-fg-2">
             The dashboard couldn't start. Trying again in a moment usually works.
           </p>

@@ -41,7 +41,7 @@ export function CodeBlock({
 
   return (
     <div className="relative">
-      <pre className="overflow-auto whitespace-pre-wrap break-words rounded-inset border border-line bg-card-2 py-3.5 pr-12 pl-4 font-mono text-[12.5px] leading-[1.65]">
+      <pre className="overflow-auto whitespace-pre-wrap wrap-break-word rounded-inset border border-line bg-card-2 py-3.5 pr-12 pl-4 font-mono text-caption leading-[1.65]">
         {tokens ? coloured(tokens) : code}
       </pre>
       <div className="absolute top-1.5 right-1.5">

@@ -8,12 +8,8 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
 import { apiRequest } from "@/lib/browser-api";
 import type { Endpoint } from "@/lib/endpoints";
-import {
-  EndpointFields,
-  type FieldErrors,
-  readEndpointForm,
-  toFieldErrors,
-} from "../EndpointFields";
+import { EndpointFields } from "../EndpointFields";
+import { type FieldErrors, readEndpointForm, toFieldErrors } from "../endpoint-form";
 
 export function EditEndpoint({
   endpoint,
@@ -55,7 +51,7 @@ export function EditEndpoint({
   return (
     <form onSubmit={save} noValidate className="flex max-w-xl flex-col gap-4">
       <EndpointFields key={drawn} errors={errors} endpoint={endpoint} />
-      <p className="text-[12.5px] text-fg-3">
+      <p className="text-caption text-fg-3">
         New subscriptions apply to events from now on; deliveries already made stay as they are.
       </p>
       <div className={onCancel ? "flex justify-end gap-2" : "flex gap-2"}>

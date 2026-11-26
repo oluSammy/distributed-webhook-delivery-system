@@ -157,7 +157,7 @@ skips duplicates skips ones it already has."
             </p>
           )}
           {error && (
-            <p role="alert" className="text-[13px] text-dead">
+            <p role="alert" className="text-small text-dead">
               {error}
             </p>
           )}

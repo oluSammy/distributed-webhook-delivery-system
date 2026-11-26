@@ -52,7 +52,7 @@ const rows = [
 export default function DesignPage() {
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-5 p-5">
-      <h1 className="text-[22px] font-semibold tracking-tight">Design system</h1>
+      <h1 className="text-headline font-semibold tracking-tight">Design system</h1>
 
       <Section title="Buttons">
         <Button variant="primary">
@@ -264,7 +264,7 @@ export default function DesignPage() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <strong>Attempt 2</strong>
                 <Badge tone="fail">Failure</Badge>
-                <span className="font-mono text-[12.5px]">503</span>
+                <span className="font-mono text-caption">503</span>
                 <span className="text-fg-3 tabular-nums">620 ms</span>
               </div>
               <CodeBlock
@@ -277,7 +277,7 @@ export default function DesignPage() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <strong>Attempt 1</strong>
                 <Badge tone="fail">Failure · stale</Badge>
-                <span className="font-mono text-[12.5px]">500</span>
+                <span className="font-mono text-caption">500</span>
                 <span className="text-fg-3 tabular-nums">812 ms</span>
               </div>
             </TimelineItem>
@@ -291,7 +291,7 @@ export default function DesignPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card>
-      <h2 className="mb-4 text-[15px] font-semibold">{title}</h2>
+      <h2 className="mb-4 text-heading font-semibold">{title}</h2>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </Card>
   );

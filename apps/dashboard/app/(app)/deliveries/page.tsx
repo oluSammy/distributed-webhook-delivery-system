@@ -85,7 +85,7 @@ function ActiveFilters({ filters, first }: { filters: DeliveryFilters; first: De
 
 function FilterChip({ label, removeHref }: { label: string; removeHref: string }) {
   return (
-    <span className="inline-flex h-8.5 items-center gap-1 rounded-full border border-accent-line bg-accent-soft pr-1 pl-3.5 text-[13px]">
+    <span className="inline-flex h-8.5 items-center gap-1 rounded-full border border-accent-line bg-accent-soft pr-1 pl-3.5 text-small">
       <span className="max-w-60 truncate">{label}</span>
       <Link
         href={removeHref}
@@ -105,7 +105,7 @@ function NoDeliveries({ filters }: { filters: DeliveryFilters }) {
   return (
     <Card className="flex flex-col items-center gap-2 py-12 text-center">
       <Send aria-hidden className="size-6 text-fg-3" />
-      <h2 className="text-[15px] font-semibold">
+      <h2 className="text-heading font-semibold">
         {filtered ? "No deliveries match these filters" : "No deliveries yet"}
       </h2>
       <p className="max-w-md text-fg-2">

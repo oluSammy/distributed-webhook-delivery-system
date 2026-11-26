@@ -7,14 +7,14 @@ export const MenuTrigger = DropdownMenu.Trigger;
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 
 const item =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] outline-none select-none data-[highlighted]:bg-hover [&_svg]:size-4";
+  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-body outline-none select-none data-[highlighted]:bg-hover [&_svg]:size-4";
 
 export function MenuContent({ children, ...props }: ComponentProps<typeof DropdownMenu.Content>) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content
         sideOffset={6}
-        className="z-50 min-w-[var(--radix-dropdown-menu-trigger-width)] rounded-inset border border-line-2 bg-card p-1.5 shadow-card"
+        className="z-50 min-w-(--radix-dropdown-menu-trigger-width) rounded-inset border border-line-2 bg-card p-1.5 shadow-card"
         {...props}
       >
         {children}
@@ -46,7 +46,7 @@ export function MenuRadioItem({
 
 export function MenuLabel({ children }: { children: ReactNode }) {
   return (
-    <DropdownMenu.Label className="px-2.5 pt-1.5 pb-1 text-[11.5px] font-medium tracking-wider text-fg-3 uppercase">
+    <DropdownMenu.Label className="px-2.5 pt-1.5 pb-1 text-micro font-medium tracking-wider text-fg-3 uppercase">
       {children}
     </DropdownMenu.Label>
   );

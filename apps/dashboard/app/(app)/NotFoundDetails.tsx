@@ -46,7 +46,7 @@ export function NotFoundDetails({ me }: { me: Me | null }) {
   return (
     <div className="flex flex-col items-center gap-4">
       {id && (
-        <div className="w-full rounded-inset border border-line bg-card-2 px-4 py-3 text-[13px]">
+        <div className="w-full rounded-inset border border-line bg-card-2 px-4 py-3 text-small">
           <p className="text-fg-3">You looked for</p>
           <p className="mt-0.5 font-mono break-all text-fg">{id}</p>
           {current && (

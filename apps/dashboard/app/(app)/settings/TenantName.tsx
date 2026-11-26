@@ -39,7 +39,7 @@ export function TenantName({ name, canEdit }: { name: string; canEdit: boolean }
   if (!canEdit) {
     return (
       <div>
-        <p className="text-[13px] font-medium">Name</p>
+        <p className="text-small font-medium">Name</p>
         <p className="mt-1">{name}</p>
       </div>
     );

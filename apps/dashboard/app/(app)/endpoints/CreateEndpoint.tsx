@@ -9,12 +9,8 @@ import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
 import { apiPost } from "@/lib/browser-api";
 import type { CreatedEndpoint } from "@/lib/endpoints";
-import {
-  EndpointFields,
-  type FieldErrors,
-  readEndpointForm,
-  toFieldErrors,
-} from "./EndpointFields";
+import { EndpointFields } from "./EndpointFields";
+import { type FieldErrors, readEndpointForm, toFieldErrors } from "./endpoint-form";
 
 // How a receiver checks a webhook, in Node.js. Checked against the system's own signing.
 const VERIFY_SNIPPET = `import crypto from "node:crypto";
@@ -96,7 +92,7 @@ export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
           </Banner>
           <CodeBlock code={created.signing_secret} copyLabel="Copy signing secret" />
           <div>
-            <p className="mb-2 text-[13px] font-medium">Check each webhook, in Node.js</p>
+            <p className="mb-2 text-small font-medium">Check each webhook, in Node.js</p>
             <CodeBlock code={VERIFY_SNIPPET} language="javascript" copyLabel="Copy code" />
           </div>
           <div className="flex justify-end">

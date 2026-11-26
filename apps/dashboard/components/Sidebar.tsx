@@ -87,7 +87,7 @@ export function Sidebar({
         <Link
           href="/"
           aria-label={collapsed ? "Webhooks, Overview" : undefined}
-          className="flex items-center gap-2.5 px-1.5 py-1 text-[17px] font-semibold"
+          className="flex items-center gap-2.5 px-1.5 py-1 text-title font-semibold"
         >
           <Webhook aria-hidden className="size-5 shrink-0 text-accent" />
           <span className={classNames(collapsed && "md:hidden")}>Webhooks</span>
@@ -119,7 +119,7 @@ export function Sidebar({
                 className="fixed inset-y-0 left-0 z-50 flex w-[min(300px,85vw)] flex-col gap-4 overflow-y-auto border-r border-line-2 bg-panel p-3.5 shadow-card data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in motion-reduce:animate-none md:hidden"
               >
                 <div className="flex items-center gap-2">
-                  <Dialog.Title className="flex items-center gap-2.5 px-1.5 py-1 text-[17px] font-semibold">
+                  <Dialog.Title className="flex items-center gap-2.5 px-1.5 py-1 text-title font-semibold">
                     <Webhook aria-hidden className="size-5 text-accent" />
                     Menu
                   </Dialog.Title>
@@ -257,7 +257,7 @@ function GroupTitle({ compact, children }: { compact: boolean; children: string 
   return (
     <p
       className={classNames(
-        "mb-1.5 px-2 text-[11.5px] font-medium tracking-wider text-fg-3 uppercase",
+        "mb-1.5 px-2 text-micro font-medium tracking-wider text-fg-3 uppercase",
         compact && "sr-only",
       )}
     >
@@ -267,7 +267,7 @@ function GroupTitle({ compact, children }: { compact: boolean; children: string 
 }
 
 const linkClass =
-  "flex h-9.5 w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-[13.5px]";
+  "flex h-9.5 w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-body";
 const currentClass =
   "bg-[linear-gradient(90deg,var(--accent-soft),transparent)] text-fg shadow-[inset_0_0_0_1px_var(--accent-line)] [&>svg]:text-accent";
 const otherClass = "text-fg-2 hover:bg-hover hover:text-fg";
@@ -303,7 +303,7 @@ function NavLink({
       {count && (
         <span
           className={classNames(
-            "ml-auto flex h-5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-[11.5px] tabular-nums",
+            "ml-auto flex h-5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-micro tabular-nums",
             count.hot ? "bg-dead-soft text-dead" : "bg-card-3 text-fg-2",
             compact && "sr-only",
           )}
@@ -356,7 +356,7 @@ function SettingsGroup({ pathname }: { pathname: string | null }) {
                 href={`/settings/${id}`}
                 aria-current={pathname === `/settings/${id}` ? "page" : undefined}
                 className={classNames(
-                  "flex h-8.5 items-center rounded-[10px] px-2.5 text-[13px]",
+                  "flex h-8.5 items-center rounded-[10px] px-2.5 text-small",
                   pathname === `/settings/${id}`
                     ? "bg-[linear-gradient(90deg,var(--accent-soft),transparent)] text-fg shadow-[inset_0_0_0_1px_var(--accent-line)]"
                     : "text-fg-2 hover:bg-hover hover:text-fg",

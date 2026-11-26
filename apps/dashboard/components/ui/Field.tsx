@@ -25,7 +25,7 @@ export function Field({
   const message = error ?? help;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">
+      <label htmlFor={id} className="mb-1.5 block text-small font-medium">
         {label}
       </label>
       {children({
@@ -34,13 +34,13 @@ export function Field({
         "aria-invalid": error ? true : undefined,
       })}
       {error ? (
-        <p id={messageId} className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-dead">
+        <p id={messageId} className="mt-1.5 flex items-center gap-1.5 text-caption text-dead">
           <CircleAlert aria-hidden className="size-3.5 shrink-0" />
           {error}
         </p>
       ) : (
         help && (
-          <p id={messageId} className="mt-1.5 text-[12.5px] text-fg-3">
+          <p id={messageId} className="mt-1.5 text-caption text-fg-3">
             {help}
           </p>
         )

@@ -3,17 +3,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
+import { DeliveriesOfEvent } from "@/components/DeliveriesOfEvent";
 import { DeliveryState } from "@/components/DeliveryState";
 import { FindById } from "@/components/FindById";
 import { LocalTime } from "@/components/LocalTime";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { ShortId } from "@/components/ui/ShortId";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Table, Td, Th } from "@/components/ui/Table";
+import { Table, Td } from "@/components/ui/Table";
 import { apiGet } from "@/lib/api";
 import type { DeliveryDetail } from "@/lib/deliveries";
 import { reasonLabel } from "@/lib/dlq";
@@ -53,7 +53,7 @@ async function Delivery({ params }: { params: Params }) {
     <>
       <header className="flex flex-wrap items-start gap-3 border-b border-line pt-1 pb-4">
         <div className="mr-auto flex min-w-0 flex-col gap-2">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-fg-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-small text-fg-3">
             <Link href="/deliveries" className="text-fg-2 hover:underline">
               Deliveries
             </Link>
@@ -118,7 +118,7 @@ async function Delivery({ params }: { params: Params }) {
               href={`/deliveries/${delivery.redelivered_from}`}
               className="text-accent hover:underline"
             >
-              <span className="font-mono text-[12.5px]">
+              <span className="font-mono text-caption">
                 {delivery.redelivered_from.slice(0, 8)}…
               </span>
             </Link>
@@ -128,13 +128,13 @@ async function Delivery({ params }: { params: Params }) {
 
       <div className="flex flex-wrap items-start gap-5">
         <Card aria-labelledby="timeline-h" className="min-w-0 flex-[3_1_560px]">
-          <h2 id="timeline-h" className="mb-4 text-[15px] font-semibold">
+          <h2 id="timeline-h" className="mb-4 text-heading font-semibold">
             Attempt timeline
           </h2>
           <AttemptTimeline delivery={delivery} policy={policy} />
         </Card>
         <Card aria-labelledby="sent-h" className="flex min-w-0 flex-[2_1_380px] flex-col gap-4">
-          <h2 id="sent-h" className="text-[15px] font-semibold">
+          <h2 id="sent-h" className="text-heading font-semibold">
             What was sent
           </h2>
           <WhatWasSent delivery={delivery} />
@@ -143,46 +143,14 @@ async function Delivery({ params }: { params: Params }) {
 
       {delivery.other_deliveries.length > 0 && (
         <Card aria-labelledby="others-h">
-          <h2 id="others-h" className="text-[15px] font-semibold">
+          <h2 id="others-h" className="text-heading font-semibold">
             Other deliveries of this event
           </h2>
           <p className="mt-1 mb-4 text-fg-3">The same event, to your other endpoints.</p>
-          <Table label="Other deliveries of this event">
-            <thead>
-              <tr>
-                <Th>Endpoint</Th>
-                <Th>State</Th>
-                <Th align="right">Attempts</Th>
-                <Th>Last status or error</Th>
-                <Th align="right">
-                  <span className="sr-only">Open</span>
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {delivery.other_deliveries.map((other) => (
-                <tr key={other.id}>
-                  <Td>{other.endpoint_description || other.endpoint_url}</Td>
-                  <Td>
-                    <DeliveryState delivery={other} />
-                  </Td>
-                  <Td align="right" className="tabular-nums">
-                    {other.attempt_count}
-                  </Td>
-                  <Td>
-                    <span className="font-mono text-[12.5px]">
-                      {other.last_status ?? other.last_error_kind ?? "—"}
-                    </span>
-                  </Td>
-                  <Td align="right">
-                    <Button size="sm" asChild>
-                      <Link href={`/deliveries/${other.id}`}>Open</Link>
-                    </Button>
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <DeliveriesOfEvent
+            label="Other deliveries of this event"
+            deliveries={delivery.other_deliveries}
+          />
         </Card>
       )}
     </>
@@ -237,26 +205,26 @@ function WhatWasSent({ delivery }: { delivery: DeliveryDetail }) {
   return (
     <>
       <div>
-        <p className="mb-2 text-[11.5px] font-medium tracking-wider text-fg-3 uppercase">Request</p>
-        <p className="font-mono text-[12.5px] break-all">
+        <p className="mb-2 text-micro font-medium tracking-wider text-fg-3 uppercase">Request</p>
+        <p className="font-mono text-caption break-all">
           <span className="font-semibold text-accent">POST</span> {delivery.endpoint_url}
         </p>
       </div>
       <div>
-        <p className="mb-2 text-[11.5px] font-medium tracking-wider text-fg-3 uppercase">
+        <p className="mb-2 text-micro font-medium tracking-wider text-fg-3 uppercase">
           Headers{last && `, attempt ${last.attempt_number}`}
         </p>
         <Table label="Headers">
           <tbody>
             {headers.map(([name, value]) => (
               <tr key={name}>
-                <Td className="font-mono text-[12.5px] text-fg-3">{name}</Td>
-                <Td className="font-mono text-[12.5px] break-all whitespace-normal">{value}</Td>
+                <Td className="font-mono text-caption text-fg-3">{name}</Td>
+                <Td className="font-mono text-caption break-all whitespace-normal">{value}</Td>
               </tr>
             ))}
           </tbody>
         </Table>
-        <p className="mt-1.5 text-[12.5px] text-fg-3">
+        <p className="mt-1.5 text-caption text-fg-3">
           The webhook-id is the same on every attempt, so the receiver can skip duplicates.
         </p>
       </div>
@@ -265,7 +233,7 @@ function WhatWasSent({ delivery }: { delivery: DeliveryDetail }) {
           <p className="text-fg-2">The body is no longer kept: the event is past its retention.</p>
         ) : (
           <>
-            <p className="mb-2 text-[11.5px] font-medium tracking-wider text-fg-3 uppercase">
+            <p className="mb-2 text-micro font-medium tracking-wider text-fg-3 uppercase">
               Body · {plural(new TextEncoder().encode(delivery.request_body).length, "byte")}
             </p>
             <CodeBlock
@@ -296,7 +264,7 @@ function NextAttemptFact({ delivery, policy }: { delivery: DeliveryDetail; polic
     return (
       <>
         Being sent now
-        <span className="mt-0.5 block text-[12.5px] font-normal text-fg-3">{used}</span>
+        <span className="mt-0.5 block text-caption font-normal text-fg-3">{used}</span>
       </>
     );
   }
@@ -304,7 +272,7 @@ function NextAttemptFact({ delivery, policy }: { delivery: DeliveryDetail; polic
     return (
       <>
         When its endpoint is back
-        <span className="mt-0.5 block text-[12.5px] font-normal text-fg-3">
+        <span className="mt-0.5 block text-caption font-normal text-fg-3">
           paused or disabled · {used}
         </span>
       </>
@@ -313,7 +281,7 @@ function NextAttemptFact({ delivery, policy }: { delivery: DeliveryDetail; polic
   return (
     <>
       <Countdown iso={delivery.next_attempt_at} />
-      <span className="mt-0.5 block text-[12.5px] font-normal text-fg-3">
+      <span className="mt-0.5 block text-caption font-normal text-fg-3">
         at <LocalTime iso={delivery.next_attempt_at} /> · {used}
       </span>
     </>
@@ -334,10 +302,10 @@ function WhyItDied({ delivery }: { delivery: DeliveryDetail }) {
   return (
     <>
       {reasonLabel(delivery.failure_reason ?? "")}{" "}
-      <span className="font-mono text-[12.5px] font-normal text-fg-3">
+      <span className="font-mono text-caption font-normal text-fg-3">
         {delivery.failure_reason}
       </span>
-      <span className="mt-0.5 block text-[12.5px] font-normal text-fg-3">
+      <span className="mt-0.5 block text-caption font-normal text-fg-3">
         {where} {when && <LocalTime iso={when} />}
       </span>
     </>
@@ -347,7 +315,7 @@ function WhyItDied({ delivery }: { delivery: DeliveryDetail }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Card className="px-4 py-3.5">
-      <p className="text-[13px] text-fg-2">{label}</p>
+      <p className="text-small text-fg-2">{label}</p>
       <p className="mt-1 font-medium">{children}</p>
     </Card>
   );

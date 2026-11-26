@@ -47,10 +47,10 @@ export function GetStarted({ onboarding, origin }: { onboarding: Onboarding; ori
   return (
     <Card aria-labelledby="get-started-h">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 id="get-started-h" className="text-[17px] font-semibold">
+        <h2 id="get-started-h" className="text-title font-semibold">
           Send your first webhook
         </h2>
-        <p className="text-[13px] text-fg-3 tabular-nums">{doneCount} of 4 done</p>
+        <p className="text-small text-fg-3 tabular-nums">{doneCount} of 4 done</p>
       </div>
       <ol className="flex flex-col divide-y divide-line">
         {list.map((step, index) => (
@@ -67,7 +67,7 @@ export function GetStarted({ onboarding, origin }: { onboarding: Onboarding; ori
               {step.done ? (
                 <Check aria-label="Done" className="size-4" />
               ) : (
-                <span className="text-[13px] font-semibold">{index + 1}</span>
+                <span className="text-small font-semibold">{index + 1}</span>
               )}
             </span>
             <div className="min-w-0 flex-[1_1_240px]">
@@ -77,7 +77,7 @@ export function GetStarted({ onboarding, origin }: { onboarding: Onboarding; ori
               {!step.done && <p className="mt-0.5 text-fg-3">{step.detail}</p>}
               {!step.done && index === 3 && type && (
                 <div className="mt-3">
-                  <p className="mb-2 text-[13px] text-fg-2">
+                  <p className="mb-2 text-small text-fg-2">
                     With the key in <code className="font-mono">WEBHOOKS_API_KEY</code>, from a
                     terminal:
                   </p>

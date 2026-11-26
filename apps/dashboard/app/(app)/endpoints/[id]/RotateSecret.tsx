@@ -75,7 +75,7 @@ export function RotateSecret({ endpointId }: { endpointId: string }) {
           description="A new secret is made and shown once. The old one keeps working for 24 hours, then stops."
         >
           {error && (
-            <p role="alert" className="text-[13px] text-dead">
+            <p role="alert" className="text-small text-dead">
               {error}
             </p>
           )}

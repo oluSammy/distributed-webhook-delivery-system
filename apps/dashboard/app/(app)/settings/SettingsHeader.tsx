@@ -15,7 +15,7 @@ export function SettingsHeader({ section }: { section: SettingsSection }) {
         breadcrumb={
           <nav
             aria-label="Breadcrumb"
-            className="mb-1 flex items-center gap-1.5 text-[13px] text-fg-3"
+            className="mb-1 flex items-center gap-1.5 text-small text-fg-3"
           >
             <span>Settings</span>
             <ChevronRight aria-hidden className="size-3.5" />
@@ -33,7 +33,7 @@ export function SettingsHeader({ section }: { section: SettingsSection }) {
             href={`/settings/${id}`}
             aria-current={id === section ? "page" : undefined}
             className={classNames(
-              "flex h-10.5 items-center whitespace-nowrap border-b-2 px-3.5 text-[13.5px]",
+              "flex h-10.5 items-center whitespace-nowrap border-b-2 px-3.5 text-body",
               id === section
                 ? "border-accent text-fg"
                 : "border-transparent text-fg-2 hover:text-fg",

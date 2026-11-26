@@ -20,7 +20,7 @@ import { type Endpoint, endpointName } from "@/lib/endpoints";
 import { type Onboarding, onboardingDone } from "@/lib/onboarding";
 import { RANGE_LABELS, type Stats, toRange } from "@/lib/stats";
 import type { Usage } from "@/lib/usage";
-import { DeliveryChart } from "./DeliveryChart";
+import { LazyDeliveryChart } from "./LazyDeliveryChart";
 import { RangeSwitch } from "./RangeSwitch";
 
 export const metadata: Metadata = { title: "Overview · Webhooks" };
@@ -63,7 +63,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
     <>
       {!onboardingDone(onboarding) && <GetStarted onboarding={onboarding} origin={origin} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">In {RANGE_LABELS[range]}</h2>
+        <h2 className="text-heading font-semibold">In {RANGE_LABELS[range]}</h2>
         <RangeSwitch value={range} />
       </div>
 
@@ -109,7 +109,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
           className="flex flex-col items-center gap-2.5 px-6 py-12 text-center"
         >
           <ChartColumn aria-hidden className="size-7 text-fg-3" />
-          <h2 id="chart-h" className="text-[15px] font-semibold">
+          <h2 id="chart-h" className="text-heading font-semibold">
             No deliveries yet
           </h2>
           <p className="max-w-sm text-fg-2">
@@ -119,13 +119,13 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <>
           <Card aria-labelledby="chart-h">
-            <h2 id="chart-h" className="text-[15px] font-semibold">
+            <h2 id="chart-h" className="text-heading font-semibold">
               Deliveries over time
             </h2>
             <p className="mb-4 text-fg-3">
               Deliveries made in each {stepName(stats.step_seconds)}, by how they ended so far.
             </p>
-            <DeliveryChart stats={stats} />
+            <LazyDeliveryChart stats={stats} />
           </Card>
 
           <div className="flex flex-wrap items-start gap-5">
@@ -155,16 +155,16 @@ function Figure({
 }) {
   const body = (
     <>
-      <p className="text-[13px] text-fg-2">{label}</p>
+      <p className="text-small text-fg-2">{label}</p>
       <p
         className={classNames(
-          "mt-1 text-[28px] leading-tight font-semibold tabular-nums",
+          "mt-1 text-display leading-tight font-semibold tabular-nums",
           faint && "text-fg-3",
         )}
       >
         {value.toLocaleString("en")}
       </p>
-      <p className="mt-1 flex items-center gap-1 text-[13px] text-fg-3">
+      <p className="mt-1 flex items-center gap-1 text-small text-fg-3">
         {children}
         {href && <ArrowRight aria-hidden className="size-3.5" />}
       </p>
@@ -189,17 +189,17 @@ function SuccessRate({ succeeded, finished }: { succeeded: number; finished: num
   const rate = finished === 0 ? null : (succeeded / finished) * 100;
   return (
     <Card className="border-accent-line! bg-[radial-gradient(260px_160px_at_100%_0%,var(--accent-soft),transparent_70%)] px-4 py-3.5">
-      <p className="text-[13px] text-fg-2">Success rate</p>
+      <p className="text-small text-fg-2">Success rate</p>
       <p
         className={classNames(
-          "mt-1 text-[28px] leading-tight font-semibold tabular-nums",
+          "mt-1 text-display leading-tight font-semibold tabular-nums",
           rate === null ? "text-fg-3" : "text-accent",
         )}
       >
         {rate === null ? "—" : `${rate.toFixed(1)}%`}
       </p>
       {rate === null ? (
-        <p className="mt-1 text-[13px] text-fg-3">none finished yet</p>
+        <p className="mt-1 text-small text-fg-3">none finished yet</p>
       ) : (
         <Meter
           value={succeeded}
@@ -219,7 +219,7 @@ function NeedsAttention({ stopped, dead }: { stopped: Endpoint[]; dead: number }
   return (
     <Card aria-labelledby="attention-h" className="flex-[1_1_320px]">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="attention-h" className="text-[15px] font-semibold">
+        <h2 id="attention-h" className="text-heading font-semibold">
           Needs attention
         </h2>
         {count > 0 && <Badge tone="neutral">{count}</Badge>}
@@ -281,7 +281,7 @@ function AttentionRow({
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{name}</span>
-          <span className="block text-[12.5px] text-fg-3">{detail}</span>
+          <span className="block text-caption text-fg-3">{detail}</span>
         </span>
         {badge}
       </Link>
@@ -293,10 +293,10 @@ function LatestDied({ died }: { died: DeliveryPage["deliveries"] }) {
   return (
     <Card aria-labelledby="died-h" className="flex-[1_1_380px]">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="died-h" className="text-[15px] font-semibold">
+        <h2 id="died-h" className="text-heading font-semibold">
           Latest that died
         </h2>
-        <Link href="/deliveries?state=dead" className="text-[13px] text-fg-2 hover:underline">
+        <Link href="/deliveries?state=dead" className="text-small text-fg-2 hover:underline">
           All dead deliveries
         </Link>
       </div>
@@ -315,8 +315,8 @@ function LatestDied({ died }: { died: DeliveryPage["deliveries"] }) {
                   to{" "}
                   {delivery.endpoint_description || delivery.endpoint_url || "a deleted endpoint"}
                 </span>
-                <span className="font-mono text-[12.5px] text-fg-2">{delivery.failure_reason}</span>
-                <span className="text-[13px] text-fg-3">
+                <span className="font-mono text-caption text-fg-2">{delivery.failure_reason}</span>
+                <span className="text-small text-fg-3">
                   <LocalTime iso={delivery.finished_at ?? delivery.created_at} />
                 </span>
               </Link>

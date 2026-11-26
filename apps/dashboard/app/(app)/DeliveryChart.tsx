@@ -44,11 +44,11 @@ export function DeliveryChart({ stats }: { stats: Stats }) {
     return <p className="py-16 text-center text-fg-2">No deliveries were made in this range.</p>;
   }
   const label = (iso: string) => stepLabel(iso, stats.step_seconds);
-  const axis = { fill: "var(--fg-3)", fontSize: 12 };
+  const axis = { fill: "var(--fg-3)", fontSize: "0.75rem" };
 
   return (
     <div className="flex flex-col gap-3">
-      <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-2">
+      <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-small text-fg-2">
         {SERIES.map((series) => (
           <li key={series.key} className="flex items-center gap-1.5">
             <span
@@ -104,7 +104,7 @@ export function DeliveryChart({ stats }: { stats: Stats }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[12px] text-fg-3">Still pending and died (own scale)</p>
+      <p className="text-xs text-fg-3">Still pending and died (own scale)</p>
       <div className="h-24">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
@@ -149,7 +149,7 @@ export function DeliveryChart({ stats }: { stats: Stats }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <details className="text-[13px]">
+      <details className="text-small">
         <summary className="cursor-pointer text-fg-2">Show as a table</summary>
         <div className="mt-3">
           <Table label="Deliveries made in each step">
@@ -205,7 +205,7 @@ function StepTooltip({
     return null;
   }
   return (
-    <div className="rounded-inset border border-line-2 bg-card px-3 py-2 text-[13px] shadow-card">
+    <div className="rounded-inset border border-line-2 bg-card px-3 py-2 text-small shadow-card">
       <p className="mb-1 text-fg-3">From {format(step.at)}</p>
       {SERIES.map((series) => (
         <p key={series.key} className="flex items-center gap-2">

@@ -44,7 +44,7 @@ async function Events({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <Card className="flex flex-col items-center gap-2 py-12 text-center">
           <Zap aria-hidden className="size-6 text-fg-3" />
-          <h2 className="text-[15px] font-semibold">
+          <h2 className="text-heading font-semibold">
             {type ? `No ${type} events` : "No events yet"}
           </h2>
           <p className="max-w-md text-fg-2">

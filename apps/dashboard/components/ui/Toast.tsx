@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <RadixToast.Root
             key={toast.id}
             onOpenChange={(open) => open || remove(toast.id)}
-            className="flex items-center gap-2.5 rounded-inset border border-line-2 bg-card-3 px-4 py-3 text-[13.5px] shadow-card"
+            className="flex items-center gap-2.5 rounded-inset border border-line-2 bg-card-3 px-4 py-3 text-body shadow-card"
           >
             <Check aria-hidden className="size-4 shrink-0 text-ok" />
             <RadixToast.Title className="min-w-0 flex-1">{toast.message}</RadixToast.Title>

@@ -20,7 +20,7 @@ type SearchParams = Promise<{ error?: string; next?: string }>;
 
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="flex min-h-screen items-center justify-center p-4 sm:p-6">
+    <main className="flex min-h-dvh items-center justify-center p-4 sm:p-6">
       <div className="flex w-full max-w-270 flex-wrap items-stretch gap-5">
         {/* The address's ?error and ?next are only known per request: the card waits for them,
             and shows without a message meanwhile. */}
@@ -46,7 +46,7 @@ function SignInCard({ error, next = "/" }: { error?: string; next?: string }) {
       aria-labelledby="sign-in-h"
       className="flex flex-[1_1_380px] flex-col justify-center gap-6 p-7 sm:p-10"
     >
-      <div className="flex items-center gap-2.5 text-[22px] font-semibold tracking-tight">
+      <div className="flex items-center gap-2.5 text-headline font-semibold tracking-tight">
         <span
           aria-hidden
           className="grid size-9 place-items-center rounded-[11px] border border-accent-line"
@@ -56,10 +56,10 @@ function SignInCard({ error, next = "/" }: { error?: string; next?: string }) {
         Webhooks
       </div>
       <div className="flex flex-col gap-2">
-        <h1 id="sign-in-h" className="text-[28px] font-semibold tracking-tight">
+        <h1 id="sign-in-h" className="text-display font-semibold tracking-tight">
           Sign in
         </h1>
-        <p className="text-[15px] text-fg-2">
+        <p className="text-heading text-fg-2">
           Signed, retried webhooks for your customers, and a clear view of every one.
         </p>
       </div>
@@ -75,7 +75,7 @@ function SignInCard({ error, next = "/" }: { error?: string; next?: string }) {
         </Banner>
       )}
       <GitHubButton next={next} retry={problem !== undefined} />
-      <p className="text-[12.5px] text-fg-3">New here? Signing in creates your own workspace.</p>
+      <p className="text-caption text-fg-3">New here? Signing in creates your own workspace.</p>
     </Card>
   );
 }
@@ -105,13 +105,13 @@ function AttemptsPreview() {
       aria-hidden
       className="flex flex-[1_1_420px] flex-col justify-center gap-3.5 overflow-hidden bg-[radial-gradient(420px_300px_at_80%_10%,var(--accent-soft),transparent_70%),radial-gradient(300px_260px_at_10%_100%,color-mix(in_srgb,var(--accent)_8%,transparent),transparent_70%)] p-8"
     >
-      <p className="text-[11.5px] font-medium tracking-wider text-fg-3 uppercase">
+      <p className="text-micro font-medium tracking-wider text-fg-3 uppercase">
         order.paid → Billing service
       </p>
       <Attempt tone="fail" outcome="Failure" status="500" took="812 ms" />
-      <p className="pl-3.5 text-[12.5px] text-fg-3">retried 23 s later</p>
+      <p className="pl-3.5 text-caption text-fg-3">retried 23 s later</p>
       <Attempt tone="pend" outcome="Throttled" status="429" took="95 ms" />
-      <p className="pl-3.5 text-[12.5px] text-fg-3">waited 15 s, as asked</p>
+      <p className="pl-3.5 text-caption text-fg-3">waited 15 s, as asked</p>
       <Attempt tone="ok" outcome="Success" status="200" took="143 ms" />
       <svg aria-hidden viewBox="0 0 400 80" preserveAspectRatio="none" className="mt-2 h-20 w-full">
         <path
@@ -150,7 +150,7 @@ function Attempt({
       className={`flex items-center gap-2.5 rounded-inset border bg-card-2 p-3.5 ${tone === "ok" ? "border-ok/40" : "border-line"}`}
     >
       <Badge tone={tone}>{outcome}</Badge>
-      <span className="font-mono text-[12.5px]">{status}</span>
+      <span className="font-mono text-caption">{status}</span>
       <span className="ml-auto text-fg-3 tabular-nums">{took}</span>
     </div>
   );

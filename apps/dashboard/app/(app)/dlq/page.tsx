@@ -52,7 +52,7 @@ function EmptyQueue() {
   return (
     <Card className="flex flex-col items-center gap-2 py-12 text-center">
       <Inbox aria-hidden className="size-6 text-fg-3" />
-      <h2 className="text-[15px] font-semibold">Nothing in the dead-letter queue</h2>
+      <h2 className="text-heading font-semibold">Nothing in the dead-letter queue</h2>
       <p className="max-w-md text-fg-2">
         Every delivery either succeeded or is still being retried. Deliveries land here only when we
         give up on them.

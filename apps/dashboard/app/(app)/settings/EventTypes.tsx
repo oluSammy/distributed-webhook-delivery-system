@@ -51,8 +51,8 @@ export function EventTypes({ types }: { types: EventType[] }) {
         <ul className="flex flex-col divide-y divide-line rounded-inset border border-line">
           {types.map((type) => (
             <li key={type.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
-              <span className="font-mono text-[13px]">{type.name}</span>
-              <span className="mr-auto text-[13px] text-fg-3">
+              <span className="font-mono text-small">{type.name}</span>
+              <span className="mr-auto text-small text-fg-3">
                 {type.endpoints === 0 ? (
                   <span className="flex items-center gap-1.5 text-fail">
                     <TriangleAlert aria-hidden className="size-3.5" />
@@ -86,7 +86,7 @@ export function EventTypes({ types }: { types: EventType[] }) {
         </div>
         <p
           id="event-type-help"
-          className={error ? "text-[12.5px] text-dead" : "text-[12.5px] text-fg-3"}
+          className={error ? "text-caption text-dead" : "text-caption text-fg-3"}
         >
           {error ?? "Lowercase words separated by dots, like order.paid."}
         </p>

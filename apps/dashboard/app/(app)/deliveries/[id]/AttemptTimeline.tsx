@@ -56,7 +56,7 @@ export function AttemptTimeline({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-fg-3">
+        <p className="text-caption text-fg-3">
           {delivery.attempts.length === 0
             ? "No attempts yet."
             : plural(delivery.attempts.length, "attempt")}
@@ -87,7 +87,7 @@ function AttemptItem({ attempt }: { attempt: Attempt }) {
           {outcome.label}
           {attempt.stale && " · stale"}
         </Badge>
-        <span className="font-mono text-[12.5px]">
+        <span className="font-mono text-caption">
           {attempt.response_status ?? attempt.error_kind ?? "—"}
         </span>
         {attempt.latency_ms !== null && (
@@ -97,7 +97,7 @@ function AttemptItem({ attempt }: { attempt: Attempt }) {
           <LocalTime iso={attempt.started_at} />
         </span>
       </div>
-      {explanation && <p className="text-[13px] text-fg-2">{explanation}</p>}
+      {explanation && <p className="text-small text-fg-2">{explanation}</p>}
       {attempt.response_body && (
         <CodeBlock
           code={attempt.response_body}

@@ -68,7 +68,7 @@ export function TimelineGap({ children }: { children: ReactNode }) {
   return (
     <li
       className={classNames(
-        "relative py-2.5 pl-10 text-[12.5px] text-fg-3 before:top-0 before:bottom-0",
+        "relative py-2.5 pl-10 text-caption text-fg-3 before:top-0 before:bottom-0",
         line,
       )}
     >

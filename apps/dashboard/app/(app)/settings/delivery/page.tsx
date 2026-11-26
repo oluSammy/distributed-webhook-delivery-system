@@ -30,7 +30,7 @@ async function Delivery() {
     <>
       {!isOwner && <OwnersOnly tenant={tenant?.name ?? "this workspace"} />}
       <Card aria-labelledby="retries-h">
-        <h2 id="retries-h" className="text-[15px] font-semibold">
+        <h2 id="retries-h" className="text-heading font-semibold">
           Retry policy
         </h2>
         <p className="mb-4 max-w-xl text-fg-3">

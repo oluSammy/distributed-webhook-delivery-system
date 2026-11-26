@@ -31,10 +31,10 @@ export function DialogContent({
         {...(description ? {} : { "aria-describedby": undefined })}
         onEscapeKeyDown={locked ? (event) => event.preventDefault() : undefined}
         onInteractOutside={locked ? (event) => event.preventDefault() : undefined}
-        className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-40px)] w-[calc(100vw-32px)] max-w-130 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[22px] border border-line-2 bg-card p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]"
+        className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-40px)] w-[calc(100vw-32px)] max-w-130 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[22px] border border-line-2 bg-card p-6 shadow-dialog"
       >
         <div className="flex items-start justify-between gap-3">
-          <RadixDialog.Title className="text-[17px] font-semibold">{title}</RadixDialog.Title>
+          <RadixDialog.Title className="text-title font-semibold">{title}</RadixDialog.Title>
           {!locked && (
             <RadixDialog.Close
               aria-label="Close"

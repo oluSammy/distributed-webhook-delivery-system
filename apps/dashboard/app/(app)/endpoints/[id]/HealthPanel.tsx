@@ -70,7 +70,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-fg-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-caption text-fg-3">
         <span aria-live="polite">
           Live · updated {updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : 0} s ago ·
           refreshes every {REFRESH_SECONDS} s{failed && " · the last refresh failed"}
@@ -87,7 +87,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
         <Fact label="Health">
           <Badge tone={status.tone}>{status.label}</Badge>
           {health.probe_at && (
-            <p className="mt-1 text-[12.5px] text-fg-3">
+            <p className="mt-1 text-caption text-fg-3">
               Next test delivery <ProbeWhen iso={health.probe_at} />
             </p>
           )}
@@ -111,7 +111,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
                 className="mt-2"
               />
               {limiter.current_rate_per_s < limiter.rate_limit_per_s && (
-                <p className="mt-1 text-[12.5px] text-fg-3">Recovering after it was throttled</p>
+                <p className="mt-1 text-caption text-fg-3">Recovering after it was throttled</p>
               )}
             </Fact>
             <Fact label="Being sent now">
@@ -134,7 +134,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
             </Fact>
             <Fact label="Circuit breaker">
               <p>{BREAKER[limiter.breaker]}</p>
-              <p className="mt-1 text-[12.5px] text-fg-3">
+              <p className="mt-1 text-caption text-fg-3">
                 {limiter.recent_failures} of {limiter.recent_attempts} attempts failed in the last
                 10 minutes
               </p>
@@ -143,7 +143,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
         )}
       </section>
       {limiter && (
-        <p className="text-[12.5px] text-fg-3">
+        <p className="text-caption text-fg-3">
           The rate, slots and breaker are what the endpoint's limiter has seen since it last
           started, so they can read low just after a restart.
         </p>
@@ -155,7 +155,7 @@ export function HealthPanel({ endpointId }: { endpointId: string }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Card className="flex flex-col gap-1.5 px-4 py-3.5">
-      <p className="text-[13px] text-fg-2">{label}</p>
+      <p className="text-small text-fg-2">{label}</p>
       <div className="font-medium">{children}</div>
     </Card>
   );

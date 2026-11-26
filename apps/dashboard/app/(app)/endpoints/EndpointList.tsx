@@ -115,7 +115,7 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
       {shown.length === 0 && (
         <p className="text-center text-fg-3">No endpoints are {filter} right now.</p>
       )}
-      <p className="text-[12.5px] text-fg-3">
+      <p className="text-caption text-fg-3">
         Success is the share of the last 24 hours' finished deliveries that arrived. Deliveries
         still being retried aren't counted until they finish.
       </p>

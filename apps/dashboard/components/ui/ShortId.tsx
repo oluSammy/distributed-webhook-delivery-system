@@ -7,7 +7,7 @@ export function ShortId({ id, label }: { id: string; label: string }) {
   const short = id.length > 13 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
   return (
     <span className="inline-flex items-center gap-0.5">
-      <span className="font-mono text-[12.5px]" title={id}>
+      <span className="font-mono text-caption" title={id}>
         {short}
       </span>
       <CopyButton value={id} label={`Copy ${label}`} />

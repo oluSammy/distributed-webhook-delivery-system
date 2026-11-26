@@ -10,7 +10,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
       <select
         className={classNames(
           "h-10 w-full cursor-pointer appearance-none rounded-xl border border-line-2 bg-card-2",
-          "pr-9 pl-3.5 text-[13.5px] text-fg aria-invalid:border-dead",
+          "pr-9 pl-3.5 text-body text-fg aria-invalid:border-dead",
         )}
         {...props}
       />

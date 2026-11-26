@@ -52,7 +52,7 @@ export function TenantSwitcher({ me, compact = false }: { me: Me; compact?: bool
       >
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] border border-accent-line bg-accent-soft text-[13px] font-bold text-accent"
+          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] border border-accent-line bg-accent-soft text-small font-bold text-accent"
         >
           {initials(current?.name ?? "?")}
         </span>

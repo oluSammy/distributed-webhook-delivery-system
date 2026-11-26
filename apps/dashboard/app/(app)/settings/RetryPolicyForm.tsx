@@ -85,7 +85,7 @@ export function RetryPolicyForm({ policy, canEdit }: { policy: RetryPolicy; canE
                   className={field.suffix ? "pr-12 tabular-nums" : "tabular-nums"}
                 />
                 {field.suffix && (
-                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px] text-fg-3">
+                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-small text-fg-3">
                     {field.suffix}
                   </span>
                 )}
@@ -98,11 +98,11 @@ export function RetryPolicyForm({ policy, canEdit }: { policy: RetryPolicy; canE
         {draft ? describePolicy(draft) : "Fill in every number to see what it means."}
       </p>
       {errors.form && (
-        <p role="alert" className="text-[13px] text-dead">
+        <p role="alert" className="text-small text-dead">
           {errors.form}
         </p>
       )}
-      <p className="text-[12.5px] text-fg-3">
+      <p className="text-caption text-fg-3">
         Changes apply from each delivery's next attempt, including deliveries already waiting.
       </p>
       <div className="flex flex-wrap gap-2">

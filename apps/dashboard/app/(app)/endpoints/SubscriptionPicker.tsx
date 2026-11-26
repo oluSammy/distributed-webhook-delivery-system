@@ -75,7 +75,7 @@ export function SubscriptionPicker({ initial, error }: { initial: string[]; erro
   const message = typedError ?? error;
   return (
     <fieldset aria-describedby={`${id}-help`}>
-      <legend className="mb-1.5 block text-[13px] font-medium">Subscriptions</legend>
+      <legend className="mb-1.5 block text-small font-medium">Subscriptions</legend>
       <input type="hidden" name="subscriptions" value={patterns.join(",")} />
       <div className="flex flex-wrap gap-2">
         {chips.map((pattern) => (
@@ -84,7 +84,7 @@ export function SubscriptionPicker({ initial, error }: { initial: string[]; erro
             pressed={patterns.includes(pattern)}
             disabled={full && !patterns.includes(pattern)}
             onClick={() => toggle(pattern)}
-            className="font-mono text-[12.5px] disabled:cursor-not-allowed disabled:opacity-45"
+            className="font-mono text-caption disabled:cursor-not-allowed disabled:opacity-45"
           >
             {pattern === "*" ? "* everything" : pattern}
           </Chip>
@@ -117,15 +117,12 @@ export function SubscriptionPicker({ initial, error }: { initial: string[]; erro
       {Array.isArray(types) && <Matches patterns={patterns} types={types} />}
 
       {message && (
-        <p
-          id={`${id}-message`}
-          className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-dead"
-        >
+        <p id={`${id}-message`} className="mt-1.5 flex items-center gap-1.5 text-caption text-dead">
           <CircleAlert aria-hidden className="size-3.5 shrink-0" />
           {message}
         </p>
       )}
-      <p id={`${id}-help`} className="mt-1.5 text-[12.5px] text-fg-3">
+      <p id={`${id}-help`} className="mt-1.5 text-caption text-fg-3">
         Everything, or type an exact type like <code className="font-mono">order.paid</code> or a
         prefix like <code className="font-mono">invoice.*</code>. {patterns.length} of{" "}
         {MAX_SUBSCRIPTIONS}.
@@ -144,7 +141,7 @@ function Matches({ patterns, types }: { patterns: string[]; types: string[] }) {
     return null;
   }
   return (
-    <ul className="mt-2.5 flex flex-col gap-1.5 rounded-inset border border-line bg-card-2 px-3 py-2.5 text-[12.5px] text-fg-2">
+    <ul className="mt-2.5 flex flex-col gap-1.5 rounded-inset border border-line bg-card-2 px-3 py-2.5 text-caption text-fg-2">
       {lines.map(({ pattern, matched }) => (
         <li key={pattern} className="flex flex-wrap items-center gap-1.5">
           <span className="font-mono text-fg">{pattern}</span>

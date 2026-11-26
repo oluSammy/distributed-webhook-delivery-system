@@ -23,7 +23,7 @@ export function Banner({
   return (
     <div
       role="status"
-      className={`flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border px-4 py-3 text-[13.5px] ${tones[tone]}`}
+      className={`flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border px-4 py-3 text-body ${tones[tone]}`}
     >
       <Icon aria-hidden className="size-4.5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>

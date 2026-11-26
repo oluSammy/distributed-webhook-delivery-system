@@ -37,12 +37,12 @@ async function Keys() {
       <Card aria-labelledby="keys-h">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="keys-h" className="text-[15px] font-semibold">
+            <h2 id="keys-h" className="text-heading font-semibold">
               API keys
             </h2>
             <p className="max-w-xl text-fg-3">
               Keys are for your code, not for people: it sends one with each request, as{" "}
-              <code className="font-mono text-[12.5px]">Authorization: Bearer …</code>.
+              <code className="font-mono text-caption">Authorization: Bearer …</code>.
             </p>
           </div>
           {isOwner && <CreateKey />}
@@ -80,7 +80,7 @@ async function Keys() {
                       )}
                     </Td>
                     <Td>
-                      <span className="font-mono text-[12.5px]">{key.prefix}…</span>
+                      <span className="font-mono text-caption">{key.prefix}…</span>
                     </Td>
                     <Td>
                       <LocalTime iso={key.created_at} />
@@ -103,7 +103,7 @@ async function Keys() {
             </tbody>
           </Table>
         )}
-        <p className="mt-3 text-[12.5px] text-fg-3">
+        <p className="mt-3 text-caption text-fg-3">
           Revoking is immediate: requests using that key are refused from then on.
         </p>
       </Card>

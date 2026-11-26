@@ -143,6 +143,6 @@ function LastResult({ delivery }: { delivery: Delivery }) {
   return result === null ? (
     <span className="text-fg-3">—</span>
   ) : (
-    <span className="font-mono text-[12.5px]">{result}</span>
+    <span className="font-mono text-caption">{result}</span>
   );
 }

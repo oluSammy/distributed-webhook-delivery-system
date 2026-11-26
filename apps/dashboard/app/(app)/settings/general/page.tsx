@@ -30,14 +30,14 @@ async function General() {
     <>
       {!isOwner && <OwnersOnly tenant={tenant?.name ?? "this workspace"} />}
       <Card aria-labelledby="workspace-h" className="flex flex-col gap-5">
-        <h2 id="workspace-h" className="text-[15px] font-semibold">
+        <h2 id="workspace-h" className="text-heading font-semibold">
           Workspace
         </h2>
         <TenantName name={tenant?.name ?? ""} canEdit={isOwner} />
         <div>
-          <p className="text-[13px] font-medium">Workspace id</p>
+          <p className="text-small font-medium">Workspace id</p>
           <p className="mt-1 flex items-center gap-1.5">
-            <code className="font-mono text-[12.5px] break-all text-fg-2">{me.tenant_id}</code>
+            <code className="font-mono text-caption break-all text-fg-2">{me.tenant_id}</code>
             <CopyButton value={me.tenant_id} label="Copy workspace id" />
           </p>
         </div>

@@ -97,10 +97,10 @@ function Unreachable({ check, retry }: { check: () => Promise<Cause>; retry: () 
       <p>
         The dashboard couldn't load fresh data. It keeps trying by itself, or you can retry now.
       </p>
-      <p className="mt-3 text-[13px] text-fg-3 tabular-nums">
+      <p className="mt-3 text-small text-fg-3 tabular-nums">
         {busy ? "Checking…" : `Next automatic retry in ${Math.max(left, 0)} s.`}
       </p>
-      <p className="mt-3 text-[13px] text-fg-3">
+      <p className="mt-3 text-small text-fg-3">
         This doesn't mean deliveries have stopped: webhooks are sent by the service, not this page.
         If it lasts, check your network or VPN.
       </p>
@@ -135,7 +135,7 @@ function Crash({ error }: { error: unknown }) {
         fixes it. Nothing you were doing was lost: actions only run when you confirm them.
       </p>
       {reference && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[13px] text-fg-3">
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-small text-fg-3">
           If it keeps happening, mention this reference:{" "}
           <code className="font-mono text-fg-2">{reference}</code>
           <CopyButton value={reference} label="Copy reference" />

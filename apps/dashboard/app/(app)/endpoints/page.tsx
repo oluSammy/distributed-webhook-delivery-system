@@ -30,7 +30,7 @@ async function Endpoints() {
     return (
       <Card className="flex flex-col items-center gap-3 py-12 text-center">
         <Webhook aria-hidden className="size-6 text-fg-3" />
-        <h2 className="text-[15px] font-semibold">No endpoints yet</h2>
+        <h2 className="text-heading font-semibold">No endpoints yet</h2>
         <p className="max-w-md text-fg-2">
           An endpoint is a URL on your customer's server. Add one, choose the event types it should
           get, and every matching event is signed and delivered to it, with retries when it's down.

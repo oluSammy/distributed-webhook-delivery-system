@@ -60,7 +60,7 @@ async function EndpointView({ params }: { params: Params }) {
     <>
       <header className="flex flex-wrap items-start gap-3 border-b border-line pt-1 pb-4">
         <div className="mr-auto flex min-w-0 flex-col gap-2">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-fg-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-small text-fg-3">
             <Link href="/endpoints" className="text-fg-2 hover:underline">
               Endpoints
             </Link>
@@ -68,12 +68,12 @@ async function EndpointView({ params }: { params: Params }) {
             <span aria-current="page">{name}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[22px] font-semibold tracking-tight">{name}</h1>
+            <h1 className="text-headline font-semibold tracking-tight">{name}</h1>
             <EndpointState state={endpoint.state} />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fg-3">
             <span className="inline-flex min-w-0 items-center gap-1">
-              <span className="truncate font-mono text-[12.5px]">{endpoint.url}</span>
+              <span className="truncate font-mono text-caption">{endpoint.url}</span>
               <CopyButton value={endpoint.url} label="Copy URL" />
             </span>
             <span>
@@ -157,7 +157,7 @@ async function EndpointView({ params }: { params: Params }) {
             </Fact>
           </section>
           <Card aria-labelledby="config-h">
-            <h2 id="config-h" className="mb-3 text-[15px] font-semibold">
+            <h2 id="config-h" className="mb-3 text-heading font-semibold">
               Configuration
             </h2>
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
@@ -177,7 +177,7 @@ async function EndpointView({ params }: { params: Params }) {
           </Card>
           <Card aria-labelledby="recent-h">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="recent-h" className="text-[15px] font-semibold">
+              <h2 id="recent-h" className="text-heading font-semibold">
                 Recent deliveries
               </h2>
               <Button size="sm" asChild>
@@ -219,7 +219,7 @@ async function EndpointView({ params }: { params: Params }) {
                         {delivery.attempt_count}
                       </Td>
                       <Td>
-                        <span className="font-mono text-[12.5px]">
+                        <span className="font-mono text-caption">
                           {delivery.last_status ?? delivery.last_error_kind ?? "—"}
                         </span>
                       </Td>
@@ -266,7 +266,7 @@ async function liveHealth(id: string): Promise<EndpointHealth | null> {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Card className="px-4 py-3.5">
-      <p className="text-[13px] text-fg-2">{label}</p>
+      <p className="text-small text-fg-2">{label}</p>
       <p className="mt-1 text-xl font-semibold tabular-nums">{children}</p>
     </Card>
   );

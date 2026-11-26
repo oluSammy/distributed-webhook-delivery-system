@@ -20,14 +20,14 @@ export default function UsageSettingsPage() {
   );
 }
 
-const code = "font-mono text-[12.5px]";
+const code = "font-mono text-caption";
 
 // Today's events against the daily limit, how the limit works, and the API's other limits.
 async function UsageAndLimits() {
   const usage = await apiGet<Usage>("/api/usage");
   return (
     <Card aria-labelledby="usage-h">
-      <h2 id="usage-h" className="text-[15px] font-semibold">
+      <h2 id="usage-h" className="text-heading font-semibold">
         Events today
       </h2>
       <p className="mb-4 max-w-xl text-fg-3">
@@ -47,7 +47,7 @@ async function UsageAndLimits() {
         <li>Repeats of an Idempotency-Key, and refused requests, don't count.</li>
       </ul>
       {/* The same limits the API checks (apps/api/src/routes/events.ts and endpoints.ts). */}
-      <p className="mt-5 max-w-2xl rounded-inset border border-line bg-card-2 px-3.5 py-3 text-[13px] text-fg-2">
+      <p className="mt-5 max-w-2xl rounded-inset border border-line bg-card-2 px-3.5 py-3 text-small text-fg-2">
         <span className="font-medium text-fg">Other limits:</span> a request body up to 256 KB · up
         to 500 events in one batch · up to 50 subscriptions per endpoint.
       </p>

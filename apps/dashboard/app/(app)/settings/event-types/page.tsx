@@ -25,7 +25,7 @@ async function Types() {
   const { event_types } = await apiGet<{ event_types: EventType[] }>("/api/event-types");
   return (
     <Card aria-labelledby="types-h">
-      <h2 id="types-h" className="text-[15px] font-semibold">
+      <h2 id="types-h" className="text-heading font-semibold">
         Event types
       </h2>
       <p className="mb-4 max-w-xl text-fg-3">
