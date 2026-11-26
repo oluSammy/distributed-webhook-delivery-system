@@ -1,5 +1,5 @@
 import "server-only";
-import type { QueryClient } from "@tanstack/react-query";
+import type { GetNextPageParamFunction, QueryClient } from "@tanstack/react-query";
 import { cache } from "react";
 import { apiGet } from "./api";
 import { meQuery } from "./queries";
@@ -24,6 +24,22 @@ export function prefetch<T>(definition: Definition<T>): Promise<T> {
   return getRequestQueryClient().fetchQuery({
     queryKey: definition.queryKey,
     queryFn: () => apiGet<T>(definition.path),
+  });
+}
+
+// A list's first page, on the server, the same way; "Load more" then fetches the next pages in the
+// browser.
+export function prefetchList<T>(definition: {
+  queryKey: readonly unknown[];
+  path: string;
+  queryFn?: (...args: never[]) => T | Promise<T>;
+  getNextPageParam: GetNextPageParamFunction<string | null, T>;
+}) {
+  return getRequestQueryClient().fetchInfiniteQuery({
+    queryKey: definition.queryKey,
+    queryFn: () => apiGet<T>(definition.path),
+    initialPageParam: null as string | null,
+    getNextPageParam: definition.getNextPageParam,
   });
 }
 

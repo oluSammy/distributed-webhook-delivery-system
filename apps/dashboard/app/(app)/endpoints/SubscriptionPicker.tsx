@@ -1,12 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, Plus } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useState } from "react";
+import { type KeyboardEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Input } from "@/components/ui/Input";
 import { Tag } from "@/components/ui/Tag";
-import type { EventType } from "@/lib/event-types";
+import { eventTypesQuery } from "@/lib/queries";
 
 // The API's limit, and its rule for a pattern: *, an event type, or a prefix ending in .*.
 const MAX_SUBSCRIPTIONS = 50;
@@ -19,21 +20,17 @@ const PATTERN = /^(\*|[a-z0-9_]+(\.[a-z0-9_]+)*(\.\*)?)$/;
 export function SubscriptionPicker({ initial, error }: { initial: string[]; error?: string }) {
   const id = useId();
   const [patterns, setPatterns] = useState(initial);
-  // The registered types, only to say what each pattern matches. If they can't be read, that box
-  // is left out; everything else works.
-  const [types, setTypes] = useState<string[] | "loading" | "failed">("loading");
   const [typed, setTyped] = useState("");
   const [typedError, setTypedError] = useState<string | null>(null);
 
-  // Asked for when the form opens, not with the page: only someone adding or editing needs them.
-  useEffect(() => {
-    fetch("/api/event-types")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { event_types: EventType[] } | null) =>
-        setTypes(body ? body.event_types.map((type) => type.name) : "failed"),
-      )
-      .catch(() => setTypes("failed"));
-  }, []);
+  // The registered types, only to say what each pattern matches; shared with the Events filter,
+  // so fetched once for both. If they can't be read, that box is left out; everything else works.
+  const registered = useQuery(eventTypesQuery());
+  const types = registered.data
+    ? registered.data.event_types.map((type) => type.name)
+    : registered.isError
+      ? "failed"
+      : "loading";
 
   const suggestions = ["*"];
   // Patterns chosen that aren't suggested (typed, or a type since removed) stay as chips too.

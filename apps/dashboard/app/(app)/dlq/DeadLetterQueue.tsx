@@ -1,19 +1,22 @@
 "use client";
 
-import { OctagonX, RotateCcw } from "lucide-react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Inbox, OctagonX, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { Tag } from "@/components/ui/Tag";
 import { useToast } from "@/components/ui/Toast";
 import { apiPost } from "@/lib/browser-api";
-import { type DeadDelivery, type DeadPage, type DlqCounts, dlqPath, reasonLabel } from "@/lib/dlq";
+import { type DeadDelivery, type DlqCounts, reasonLabel } from "@/lib/dlq";
+import { dlqCountsQuery, dlqQuery } from "@/lib/queries";
 
 // The API's limits for one bulk call: 100 chosen ids, or 1,000 matching ones.
 const IDS_PER_CALL = 100;
@@ -33,19 +36,13 @@ function endpointLabel(row: DeadDelivery): string {
 // The dead-letter queue: reason chips, the table with checkboxes, and bulk Redeliver or Discard
 // for the rows chosen or for everything matching the chosen reason. This part holds the state;
 // the pieces below draw it.
-export function DeadLetterQueue({
-  first,
-  counts,
-  reason,
-}: {
-  first: DeadPage;
-  counts: DlqCounts;
-  reason: string | null;
-}) {
+export function DeadLetterQueue({ reason }: { reason: string | null }) {
   const router = useRouter();
   const toast = useToast();
-  const [rows, setRows] = useState(first.deliveries);
-  const [cursor, setCursor] = useState(first.next_cursor);
+  const queryClient = useQueryClient();
+  const list = useInfiniteQuery(dlqQuery(reason));
+  const { data: counts } = useQuery(dlqCountsQuery());
+  const rows = list.data?.pages.flatMap((page) => page.deliveries) ?? [];
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [allMatching, setAllMatching] = useState(false);
   const [confirming, setConfirming] = useState<Action | null>(null);
@@ -54,9 +51,11 @@ export function DeadLetterQueue({
   const [redelivering, setRedelivering] = useState<string | null>(null);
 
   // How many match the chosen reason (or all of them), from the counts.
-  const matching = reason
-    ? (counts.reasons.find((row) => row.reason === reason)?.count ?? 0)
-    : counts.total;
+  const matching = !counts
+    ? rows.length
+    : reason
+      ? (counts.reasons.find((row) => row.reason === reason)?.count ?? 0)
+      : counts.total;
   const chosen = allMatching ? matching : selected.size;
   const everyRowChosen = rows.length > 0 && rows.every((row) => selected.has(row.id));
 
@@ -81,18 +80,11 @@ export function DeadLetterQueue({
     setSelected(new Set());
   }
 
-  async function loadMore() {
-    if (!cursor) {
-      return;
-    }
-    const response = await fetch(dlqPath(reason, cursor));
-    if (!response.ok) {
-      toast("Couldn't load more. Try again.");
-      return;
-    }
-    const next = (await response.json()) as DeadPage;
-    setRows((current) => [...current, ...next.deliveries]);
-    setCursor(next.next_cursor);
+  // After Redeliver or Discard: the queue's lists and counts (also the sidebar's) and the
+  // deliveries (a redelivery is a new one) are fetched again where they're shown.
+  function refreshQueue() {
+    queryClient.invalidateQueries({ queryKey: ["dlq"] });
+    queryClient.invalidateQueries({ queryKey: ["deliveries"] });
   }
 
   // One row's Redeliver: no confirmation, since nothing is lost: the dead one stays as history and
@@ -102,7 +94,12 @@ export function DeadLetterQueue({
     try {
       await apiPost(`/api/dlq/${id}/redeliver`);
       toast("Redelivered 1 delivery");
-      router.refresh();
+      setSelected((current) => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
+      refreshQueue();
     } catch (error) {
       toast(error instanceof Error ? error.message : "That didn't work. Try again.");
     } finally {
@@ -123,7 +120,7 @@ export function DeadLetterQueue({
       toast(`${confirming === "redeliver" ? "Redelivered" : "Discarded"} ${deliveryCount(done)}`);
       setConfirming(null);
       clear();
-      router.refresh();
+      refreshQueue();
     } catch (error) {
       toast(error instanceof Error ? error.message : "That didn't work. Try again.");
     } finally {
@@ -131,6 +128,9 @@ export function DeadLetterQueue({
     }
   }
 
+  if (!counts || counts.total === 0) {
+    return <EmptyQueue />;
+  }
   return (
     <div className="flex flex-col gap-4">
       <ReasonChips counts={counts} reason={reason} />
@@ -199,7 +199,11 @@ export function DeadLetterQueue({
               Showing {rows.length.toLocaleString("en")} of {matching.toLocaleString("en")} · newest
               first
             </span>
-            {cursor && <Button onClick={loadMore}>Load more</Button>}
+            {list.hasNextPage && (
+              <Button onClick={() => list.fetchNextPage()} disabled={list.isFetchingNextPage}>
+                {list.isFetchingNextPage ? "Loading…" : "Load more"}
+              </Button>
+            )}
           </div>
         </>
       )}
@@ -426,5 +430,18 @@ function ConfirmBulk({
         </DialogContent>
       )}
     </Dialog>
+  );
+}
+
+function EmptyQueue() {
+  return (
+    <Card className="flex flex-col items-center gap-2 py-12 text-center">
+      <Inbox aria-hidden className="size-6 text-fg-3" />
+      <h2 className="text-heading font-semibold">Nothing in the dead-letter queue</h2>
+      <p className="max-w-md text-fg-2">
+        Every delivery either succeeded or is still being retried. Deliveries land here only when we
+        give up on them.
+      </p>
+    </Card>
   );
 }

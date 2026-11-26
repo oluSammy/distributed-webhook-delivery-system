@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, TriangleAlert } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +15,7 @@ import type { EventType } from "@/lib/event-types";
 // removing one. Anyone in the workspace can, as code can with an API key.
 export function EventTypes({ types }: { types: EventType[] }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 
@@ -30,6 +32,8 @@ export function EventTypes({ types }: { types: EventType[] }) {
       await apiPost("/api/event-types", { name });
       form.reset();
       router.refresh();
+      // The Events filter and the subscription picker share this list.
+      queryClient.invalidateQueries({ queryKey: ["event-types"] });
     } catch (err) {
       setError(
         err instanceof RequestError
@@ -98,6 +102,7 @@ export function EventTypes({ types }: { types: EventType[] }) {
 // Remove, after saying what it does: new events of it are refused; past ones are kept.
 function RemoveType({ name }: { name: string }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -109,6 +114,8 @@ function RemoveType({ name }: { name: string }) {
       toast(`${name} removed`);
       setOpen(false);
       router.refresh();
+      // The Events filter and the subscription picker share this list.
+      queryClient.invalidateQueries({ queryKey: ["event-types"] });
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "Couldn't remove it. Try again.");
     } finally {

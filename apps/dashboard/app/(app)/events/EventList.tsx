@@ -1,44 +1,39 @@
 "use client";
 
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { Zap } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { EventDeliveries } from "@/components/EventDeliveries";
 import { LocalTime } from "@/components/LocalTime";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { ShortId } from "@/components/ui/ShortId";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { Tag } from "@/components/ui/Tag";
-import { useToast } from "@/components/ui/Toast";
-import { type EventPage, eventsPath } from "@/lib/events";
+import { eventsQuery } from "@/lib/queries";
 
-// The events table. The first page comes from the server; "Load more" fetches the next in the
-// browser and adds it below.
-export function EventList({ first, type }: { first: EventPage; type: string | null }) {
-  const toast = useToast();
-  const [rows, setRows] = useState(first.events);
-  const [cursor, setCursor] = useState(first.next_cursor);
-  const [loading, setLoading] = useState(false);
+// The events, of one type or all: the first page came from the server; "Load more" fetches the
+// next in the browser. Each type is its own cached list.
+export function EventList({ type }: { type: string | null }) {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useInfiniteQuery(eventsQuery(type));
+  const rows = data?.pages.flatMap((page) => page.events) ?? [];
 
-  async function loadMore() {
-    if (!cursor) {
-      return;
-    }
-    setLoading(true);
-    try {
-      const response = await fetch(eventsPath(type, cursor));
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
-      const next = (await response.json()) as EventPage;
-      setRows((current) => [...current, ...next.events]);
-      setCursor(next.next_cursor);
-    } catch {
-      toast("Couldn't load more events. Try again.");
-    } finally {
-      setLoading(false);
-    }
+  if (rows.length === 0) {
+    return (
+      <Card className="flex flex-col items-center gap-2 py-12 text-center">
+        <Zap aria-hidden className="size-6 text-fg-3" />
+        <h2 className="text-heading font-semibold">
+          {type ? `No ${type} events` : "No events yet"}
+        </h2>
+        <p className="max-w-md text-fg-2">
+          {type
+            ? "Check the type's spelling, or show every type."
+            : "Events arrive when your code sends them with POST /api/events and one of your API keys."}
+        </p>
+      </Card>
+    );
   }
-
   return (
     <div className="flex flex-col gap-3">
       <Table label="Events">
@@ -77,13 +72,18 @@ export function EventList({ first, type }: { first: EventPage; type: string | nu
           ))}
         </tbody>
       </Table>
-      <div className="flex items-center justify-between gap-3 text-fg-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-fg-3">
         <span className="tabular-nums">
           Showing {rows.length.toLocaleString("en")} · newest first
+          {isFetchNextPageError && (
+            <span role="alert" className="ml-2 text-dead">
+              Couldn't load more. Try again.
+            </span>
+          )}
         </span>
-        {cursor && (
-          <Button onClick={loadMore} disabled={loading}>
-            {loading ? "Loading…" : "Load more"}
+        {hasNextPage && (
+          <Button onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+            {isFetchingNextPage ? "Loading…" : "Load more"}
           </Button>
         )}
       </div>
