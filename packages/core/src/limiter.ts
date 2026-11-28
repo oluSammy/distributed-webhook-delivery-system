@@ -102,15 +102,26 @@ export class LimiterState {
   private readonly recent: { at: number; failed: boolean }[] = []; // the breaker's window, oldest first
 
   acquire(limits: EndpointLimits, leaseMs: number, now: number): Acquired {
+    // Clear expired slots. (a send whose Worker stopped and never called release)
     for (const [slotId, slot] of this.slots) {
       if (slot.leaseEndsAt <= now) {
         this.slots.delete(slotId);
       }
     }
+
+    /**
+     *  Rebuild the breaker after an eviction. If
+        Postgres says the endpoint is disabled but this
+        instance's breaker is closed, the instance is
+        new and has lost its memory. It sets the
+        breaker to open, with a probe due now.
+     */
     if (limits.disabled && this.breaker.state === "closed") {
-      // A new instance (the old one was evicted) for an endpoint whose breaker tripped: probe now.
       this.breaker = { state: "open", probeAt: now, cooldownMs: FIRST_COOLDOWN_MS };
     }
+
+    // The breaker is open or half-open
+    // check if 
     if (this.breaker.state !== "closed") {
       return this.acquireWhileOpen(this.breaker, leaseMs, now);
     }

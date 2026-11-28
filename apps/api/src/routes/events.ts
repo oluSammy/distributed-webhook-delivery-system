@@ -150,9 +150,7 @@ const createEventBatch = createRoute({
 
 export const events = createRouter();
 
-// Newest first, read off idx_events_tenant (tenant_id, created_at, id) backwards; each event's
-// deliveries are counted with idx_deliveries_event. One more than the page is asked for, to tell
-// whether another page follows.
+// Newest first, read off idx_events_tenant (tenant_id, created_at, id) backwards; 
 events.openapi(listEvents, async (c) => {
   const query = c.req.valid("query");
   const sql = c.get("sql");

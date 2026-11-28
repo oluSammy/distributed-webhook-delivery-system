@@ -6,7 +6,7 @@ import type { DeliveryApi } from "@wds/delivery/contract";
 import type { DispatcherApi } from "./contract";
 import { findNextDue } from "./next-due";
 
-// After a probe is sent, the endpoint's next probe time moves on by this much, in case the probe
+// After a probe is sent, the endpoint's next probe time moves on by PROBE_RETRY, in case the probe
 // is lost. It's longer than a delivery claim's lease (90 s), so a probe still in flight isn't
 // doubled. The probe's result then sets the real time: the next cool-down, or none once it's back.
 const PROBE_RETRY = "2 minutes";
