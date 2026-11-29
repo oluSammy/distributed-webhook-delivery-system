@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { Tabs as RadixTabs } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -26,6 +27,6 @@ export function Tab(props: ComponentProps<typeof RadixTabs.Trigger>) {
   );
 }
 
-export function TabPanel(props: ComponentProps<typeof RadixTabs.Content>) {
-  return <RadixTabs.Content className="pt-4" {...props} />;
+export function TabPanel({ className, ...props }: ComponentProps<typeof RadixTabs.Content>) {
+  return <RadixTabs.Content className={classNames("pt-4", className)} {...props} />;
 }

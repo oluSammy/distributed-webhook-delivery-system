@@ -1,4 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
+import "./messages";
 import type { AppEnv } from "./types";
 
 export function createRouter() {

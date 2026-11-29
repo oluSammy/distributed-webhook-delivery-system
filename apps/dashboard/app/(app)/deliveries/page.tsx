@@ -8,7 +8,7 @@ import { toFilters } from "@/lib/deliveries";
 import { prefetchList } from "@/lib/prefetch";
 import { deliveriesQuery } from "@/lib/queries";
 import { ActiveFilters, DeliveryList } from "./DeliveryList";
-import { DeliverySearch } from "./DeliverySearch";
+// import { DeliverySearch } from "./DeliverySearch";
 import { StateFilter } from "./StateFilter";
 
 export const metadata: Metadata = { title: "Deliveries · Webhooks" };
@@ -21,7 +21,7 @@ export default function DeliveriesPage({ searchParams }: { searchParams: SearchP
       <TopBar
         title="Deliveries"
         subtitle="One event going to one endpoint · newest first"
-        search={<DeliverySearch />}
+        // search={<DeliverySearch />}
       />
       {/* The list depends on who's signed in and on the filters in the address, so it streams in
           per request; the grey rows show meanwhile. */}

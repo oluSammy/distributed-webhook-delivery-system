@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FindById } from "@/components/FindById";
+// import { FindById } from "@/components/FindById";
 import { Hydrate } from "@/components/Hydrate";
 import { TopBar } from "@/components/TopBar";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,7 +19,7 @@ export default function EventsPage({ searchParams }: { searchParams: SearchParam
       <TopBar
         title="Events"
         subtitle="What your code reported · newest first"
-        search={<FindById placeholder="Search by event id" />}
+        // search={<FindById placeholder="Search by event id" />}
       />
       <Suspense fallback={<LoadingEvents />}>
         <Events searchParams={searchParams} />

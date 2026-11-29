@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DeliveriesOfEvent } from "@/components/DeliveriesOfEvent";
-import { FindById } from "@/components/FindById";
+// import { FindById } from "@/components/FindById";
 import { LocalTime } from "@/components/LocalTime";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Card } from "@/components/ui/Card";
@@ -38,7 +38,7 @@ export function EventView({ id }: { id: string }) {
           <h1 className="font-mono text-xl font-semibold">{event.type}</h1>
         </div>
         <ThemeSwitch />
-        <FindById />
+        {/* <FindById /> */}
       </header>
 
       <section

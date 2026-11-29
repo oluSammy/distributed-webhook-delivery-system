@@ -210,3 +210,29 @@ describe("POST /api/endpoints/{id}/test", () => {
     expect(await sql`select 1 from deliveries`).toHaveLength(0);
   });
 });
+
+describe("validation messages", () => {
+  it("says what's wrong with each field in plain words", async () => {
+    const tenant = await makeTenant(sql);
+    const key = await makeApiKey(sql, tenant);
+    const response = await api("/api/endpoints", key, {
+      method: "POST",
+      body: JSON.stringify({
+        url: "not a url",
+        subscriptions: [],
+        rate_limit_per_s: 0,
+        concurrency_limit: 1.5,
+      }),
+    });
+    expect(response.status).toBe(400);
+    const { error } = (await response.json()) as {
+      error: { details: { path: string; message: string }[] };
+    };
+    expect(Object.fromEntries(error.details.map((d) => [d.path, d.message]))).toEqual({
+      url: "Must be a full URL, like https://example.com/webhooks",
+      subscriptions: "Choose at least one event type to receive, or * for all of them",
+      rate_limit_per_s: "Must be 1 or more",
+      concurrency_limit: "Must be a whole number",
+    });
+  });
+});

@@ -150,7 +150,6 @@ const createEventBatch = createRoute({
 
 export const events = createRouter();
 
-// Newest first, read off idx_events_tenant (tenant_id, created_at, id) backwards; 
 events.openapi(listEvents, async (c) => {
   const query = c.req.valid("query");
   const sql = c.get("sql");

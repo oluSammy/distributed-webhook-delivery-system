@@ -26,10 +26,15 @@ const SubscriptionPattern = z
     "Must be *, an event type, or a prefix ending in .*",
   );
 
+const Subscriptions = z
+  .array(SubscriptionPattern)
+  .min(1, "Choose at least one event type to receive, or * for all of them")
+  .max(MAX_SUBSCRIPTIONS, `Up to ${MAX_SUBSCRIPTIONS} subscriptions`);
+
 const CreateEndpointBody = z.object({
   url: EndpointUrl,
   description: z.string().max(500).default(""),
-  subscriptions: z.array(SubscriptionPattern).min(1).max(MAX_SUBSCRIPTIONS),
+  subscriptions: Subscriptions,
   rate_limit_per_s: z.number().int().min(1).max(10_000).default(50),
   concurrency_limit: z.number().int().min(1).max(100).default(5),
 });
@@ -56,7 +61,7 @@ const UpdateEndpointBody = z
   .object({
     url: EndpointUrl,
     description: z.string().max(500),
-    subscriptions: z.array(SubscriptionPattern).min(1).max(MAX_SUBSCRIPTIONS),
+    subscriptions: Subscriptions,
     rate_limit_per_s: z.number().int().min(1).max(10_000),
     concurrency_limit: z.number().int().min(1).max(100),
   })

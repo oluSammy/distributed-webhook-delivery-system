@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DeliveryState } from "@/components/DeliveryState";
 import { EndpointState } from "@/components/EndpointState";
-import { FindById } from "@/components/FindById";
+// import { FindById } from "@/components/FindById";
 import { LocalTime } from "@/components/LocalTime";
 import { NextAttempt } from "@/components/NextAttempt";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -68,7 +68,7 @@ export function EndpointView({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ThemeSwitch />
-          <FindById />
+          {/* <FindById /> */}
           <EndpointActions endpoint={endpoint} />
         </div>
       </header>

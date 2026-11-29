@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { FindById } from "./FindById";
+// import { FindById } from "./FindById";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function TopBar({
   title,
   subtitle,
   breadcrumb,
-  search,
+  // search,
   children,
 }: {
   title: string;
@@ -23,7 +23,7 @@ export function TopBar({
         {subtitle && <p className="text-fg-3">{subtitle}</p>}
       </div>
       {children}
-      {search ?? <FindById />}
+      {/* {search ?? <FindById />} */}
       <ThemeSwitch />
     </header>
   );

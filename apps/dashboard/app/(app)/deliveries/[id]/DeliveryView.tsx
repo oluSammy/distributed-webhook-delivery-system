@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DeliveriesOfEvent } from "@/components/DeliveriesOfEvent";
 import { DeliveryState } from "@/components/DeliveryState";
-import { FindById } from "@/components/FindById";
+// import { FindById } from "@/components/FindById";
 import { LocalTime } from "@/components/LocalTime";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Banner } from "@/components/ui/Banner";
@@ -68,7 +68,7 @@ export function DeliveryView({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ThemeSwitch />
-          <FindById />
+          {/* <FindById /> */}
           <DeliveryActions delivery={delivery} />
         </div>
       </header>
