@@ -16,7 +16,7 @@ export function TopBar({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b border-line pt-1 pb-4">
+    <header className="flex flex-wrap items-center gap-3 border-b border-line pt-1 pb-4 md:sticky md:top-0 md:z-20 md:-mt-5 md:bg-page md:pt-6">
       <div className="mr-auto min-w-0">
         {breadcrumb}
         <h1 className="text-headline font-semibold tracking-tight">{title}</h1>

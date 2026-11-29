@@ -192,3 +192,11 @@
     outline-offset: 2px;
   }
 }
+
+:root:has([data-guide-step="event_type"]) [data-guide="event_type"],
+:root:has([data-guide-step="endpoint"]) [data-guide="endpoint"],
+:root:has([data-guide-step="delivered"]) [data-guide="delivered"],
+:root:has([data-guide-step="api_key"]) [data-guide="api_key"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

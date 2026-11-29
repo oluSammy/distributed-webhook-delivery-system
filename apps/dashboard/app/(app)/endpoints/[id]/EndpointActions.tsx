@@ -48,10 +48,12 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
   const { result, gaveUp } = useFirstAttempt(deliveryId);
   const resultId = result?.id;
 
-  // Once the result is in, Recent deliveries shows the test as delivered (or failed), not pending.
+  // Once the result is in, Recent deliveries shows the test as delivered (or failed), not pending,
+  // and getting started sees step 3 done if it arrived.
   useEffect(() => {
     if (resultId) {
       queryClient.invalidateQueries({ queryKey: ["deliveries", "recent", endpoint.id] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
     }
   }, [resultId, queryClient, endpoint.id]);
 
@@ -80,7 +82,7 @@ function SendTest({ endpoint }: { endpoint: Endpoint }) {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogTrigger asChild>
-        <Button disabled={endpoint.state !== "active"}>
+        <Button disabled={endpoint.state !== "active"} data-guide="delivered">
           <Send aria-hidden />
           Send test event
         </Button>
@@ -251,6 +253,7 @@ function DeleteEndpoint({ endpoint }: { endpoint: Endpoint }) {
       );
       queryClient.invalidateQueries({ queryKey: ["endpoints"] });
       queryClient.invalidateQueries({ queryKey: ["deliveries"] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
       router.push("/endpoints");
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "That didn't work. Try again.");

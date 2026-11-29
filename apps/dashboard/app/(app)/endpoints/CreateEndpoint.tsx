@@ -7,6 +7,7 @@ import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
+import { SecretValue } from "@/components/ui/SecretValue";
 import { apiPost } from "@/lib/browser-api";
 import type { CreatedEndpoint } from "@/lib/endpoints";
 import { EndpointFields } from "./EndpointFields";
@@ -66,6 +67,7 @@ export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
     if (!next && created) {
       setCreated(null);
       queryClient.invalidateQueries({ queryKey: ["endpoints"] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
     }
     if (!next) {
       setErrors({});
@@ -75,7 +77,7 @@ export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogTrigger asChild>
-        <Button variant="primary" size={size}>
+        <Button variant="primary" size={size} data-guide="endpoint">
           <Plus aria-hidden />
           Create endpoint
         </Button>
@@ -90,11 +92,20 @@ export function CreateEndpoint({ size = "md" }: { size?: "md" | "lg" }) {
             <strong>You won't see this secret again.</strong> Copy it now and keep it where the
             receiver can read it.
           </Banner>
-          <CodeBlock code={created.signing_secret} copyLabel="Copy signing secret" />
-          <div>
-            <p className="mb-2 text-small font-medium">Check each webhook, in Node.js</p>
-            <CodeBlock code={VERIFY_SNIPPET} language="javascript" copyLabel="Copy code" />
-          </div>
+          <SecretValue value={created.signing_secret} label="signing secret" />
+          <details className="text-small">
+            <summary className="cursor-pointer font-medium text-fg-2 hover:text-fg">
+              Show how to check each webhook, in Node.js
+            </summary>
+            <div className="mt-2">
+              <CodeBlock
+                code={VERIFY_SNIPPET}
+                language="javascript"
+                copyLabel="Copy code"
+                maxHeight="max-h-64"
+              />
+            </div>
+          </details>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => close(false)}>
               I've saved it

@@ -16,7 +16,7 @@ const getOnboarding = createRoute({
               event_type: z.boolean(), // an event type is registered
               endpoint: z.boolean(), // an endpoint exists (not deleted)
               delivered: z.boolean(), // a delivery has arrived: the endpoint and its check work
-              event_sent: z.boolean(), // the tenant's code sent an event (not a test)
+              api_key: z.boolean(), // the tenant has an API key (not revoked) for its code
             }),
             event_type: z.string().nullable(), // the first registered type, for the curl example
             endpoint_id: z.string().nullable(), // the first endpoint, to send a test to
@@ -39,7 +39,7 @@ onboarding.openapi(getOnboarding, async (c) => {
         event_type: string | null;
         endpoint_id: string | null;
         delivered: boolean;
-        event_sent: boolean;
+        api_key: boolean;
       }[]
     >`
         select
@@ -49,8 +49,8 @@ onboarding.openapi(getOnboarding, async (c) => {
             order by created_at limit 1) as endpoint_id,
           exists (select 1 from deliveries where tenant_id = ${tenantId} and state = 'succeeded')
             as delivered,
-          exists (select 1 from events where tenant_id = ${tenantId} and type <> 'webhook.test')
-            as event_sent
+          exists (select 1 from api_keys where tenant_id = ${tenantId} and scope = 'tenant'
+            and revoked_at is null) as api_key
       `,
   );
   return c.json(
@@ -59,7 +59,7 @@ onboarding.openapi(getOnboarding, async (c) => {
         event_type: row.event_type !== null,
         endpoint: row.endpoint_id !== null,
         delivered: row.delivered,
-        event_sent: row.event_sent,
+        api_key: row.api_key,
       },
       event_type: row.event_type,
       endpoint_id: row.endpoint_id,

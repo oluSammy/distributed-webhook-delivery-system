@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { Hydrate } from "@/components/Hydrate";
+import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { PauseBanner } from "@/components/PauseBanner";
 import { LiveSidebar, Sidebar } from "@/components/Sidebar";
 import { UsageBanner } from "@/components/UsageBanner";
@@ -29,6 +30,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </Suspense>
         <Suspense fallback={null}>
           <UsageBanner />
+        </Suspense>
+        {/* Only on a page a getting-started step links to. It reads the address in the browser,
+            so it needs its own Suspense boundary. */}
+        <Suspense fallback={null}>
+          <OnboardingGuide />
         </Suspense>
         {children}
       </main>

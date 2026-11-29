@@ -4,41 +4,39 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CodeBlock } from "@/components/ui/CodeBlock";
-import type { Onboarding } from "@/lib/onboarding";
+import { type Onboarding, onboardingHref } from "@/lib/onboarding";
 
-// "Send your first webhook": four steps, each done once what it asks for exists. Each button goes
-// to the page that already does it; coming back here shows the step done. On Overview until all
-// four are done.
 export function GetStarted({ onboarding, origin }: { onboarding: Onboarding; origin: string }) {
   const { steps, event_type: type } = onboarding;
+  const testHref = onboardingHref("delivered", onboarding);
   const list: { done: boolean; title: string; detail: string; action: ReactNode }[] = [
     {
       done: steps.event_type,
       title: "Register an event type",
       detail:
         "Names something that happens in your product, like order.paid. Only registered types are accepted.",
-      action: <ActionLink href="/settings/event-types">Add event type</ActionLink>,
+      action: (
+        <ActionLink href="/settings/event-types?onboarding=event_type">Add event type</ActionLink>
+      ),
     },
     {
       done: steps.endpoint,
       title: "Create an endpoint",
       detail: "The URL we send your webhooks to. Its signing secret is shown once: save it.",
-      action: <ActionLink href="/endpoints">Create endpoint</ActionLink>,
+      action: <ActionLink href="/endpoints?onboarding=endpoint">Create endpoint</ActionLink>,
     },
     {
       done: steps.delivered,
       title: "Send a test and see it arrive",
       detail: "One signed sample webhook to your endpoint, with the response it gave back.",
-      action: onboarding.endpoint_id ? (
-        <ActionLink href={`/endpoints/${onboarding.endpoint_id}`}>Send a test</ActionLink>
-      ) : null,
+      action: testHref ? <ActionLink href={testHref}>Send a test</ActionLink> : null,
     },
     {
-      done: steps.event_sent,
-      title: "Send an event from your code",
+      done: steps.api_key,
+      title: "Create an API key",
       detail:
-        "Create an API key, then report an event with it. Every endpoint subscribed to its type gets a webhook.",
-      action: <ActionLink href="/settings/api-keys">Create API key</ActionLink>,
+        "Your code sends events with it. Every endpoint subscribed to an event's type gets a webhook.",
+      action: <ActionLink href="/settings/api-keys?onboarding=api_key">Create API key</ActionLink>,
     },
   ];
   const doneCount = list.filter((step) => step.done).length;

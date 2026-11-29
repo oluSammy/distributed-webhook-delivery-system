@@ -11,16 +11,20 @@ const MAX_COLOURED_LENGTH = 100_000;
 // Monospace text in a box with a copy button: a payload, a response body, a curl command.
 // language colours it with Shiki; leave it out for plain text. The text shows straight away, and
 // the colours follow once Shiki has loaded (in its own file, only on pages with a code block).
+// maxHeight caps the box (a Tailwind class like "max-h-64"); longer code scrolls inside it, with
+// the copy button staying in the corner.
 export function CodeBlock({
   code,
   language,
   copyLabel,
   copyValue = code,
+  maxHeight,
 }: {
   code: string;
   language?: Language;
   copyLabel: string;
   copyValue?: string;
+  maxHeight?: string;
 }) {
   const [tokens, setTokens] = useState<ThemedToken[][] | null>(null);
 
@@ -41,7 +45,9 @@ export function CodeBlock({
 
   return (
     <div className="relative">
-      <pre className="overflow-auto whitespace-pre-wrap wrap-break-word rounded-inset border border-line bg-card-2 py-3.5 pr-12 pl-4 font-mono text-caption leading-[1.65]">
+      <pre
+        className={`overflow-auto whitespace-pre-wrap wrap-break-word rounded-inset border border-line bg-card-2 py-3.5 pr-12 pl-4 font-mono text-caption leading-[1.65] ${maxHeight ?? ""}`}
+      >
         {tokens ? coloured(tokens) : code}
       </pre>
       <div className="absolute top-1.5 right-1.5">

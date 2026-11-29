@@ -29,8 +29,10 @@ export function EventTypes({ types }: { types: EventType[] }) {
     try {
       await apiPost("/api/event-types", { name });
       form.reset();
-      // The Events filter and the subscription picker share this list.
+      // The Events filter and the subscription picker share this list; the first type is step 1
+      // of getting started.
       queryClient.invalidateQueries({ queryKey: ["event-types"] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
     } catch (err) {
       setError(
         err instanceof RequestError
@@ -69,7 +71,7 @@ export function EventTypes({ types }: { types: EventType[] }) {
         </ul>
       )}
       <form onSubmit={add} noValidate className="flex max-w-md flex-col gap-1.5">
-        <div className="flex gap-2">
+        <div data-guide="event_type" className="flex gap-2 rounded-full">
           <Input
             name="name"
             aria-label="New event type"
@@ -109,8 +111,10 @@ function RemoveType({ name }: { name: string }) {
       await apiRequest("DELETE", `/api/event-types/${name}`);
       toast(`${name} removed`);
       setOpen(false);
-      // The Events filter and the subscription picker share this list.
+      // The Events filter and the subscription picker share this list; removing the last type
+      // undoes step 1 of getting started.
       queryClient.invalidateQueries({ queryKey: ["event-types"] });
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "Couldn't remove it. Try again.");
     } finally {

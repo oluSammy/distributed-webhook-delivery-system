@@ -5,8 +5,8 @@ import { useState } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
-import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
+import { SecretValue } from "@/components/ui/SecretValue";
 import { apiPost, RequestError } from "@/lib/browser-api";
 
 type Rotated = { signing_secret: string; previous_expires_at: string | null };
@@ -57,7 +57,7 @@ export function RotateSecret({ endpointId }: { endpointId: string }) {
           <Banner tone="fail" icon={TriangleAlert}>
             <strong>You won't see this secret again.</strong> Copy it now.
           </Banner>
-          <CodeBlock code={rotated.signing_secret} copyLabel="Copy signing secret" />
+          <SecretValue value={rotated.signing_secret} label="signing secret" />
           {rotated.previous_expires_at && (
             <p className="text-fg-2">
               The old secret stops signing at <LocalTime iso={rotated.previous_expires_at} />.

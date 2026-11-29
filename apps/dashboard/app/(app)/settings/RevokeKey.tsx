@@ -22,6 +22,8 @@ export function RevokeKey({ apiKey, label }: { apiKey: ApiKey; label: string }) 
       toast(`${label} revoked`);
       setOpen(false);
       queryClient.invalidateQueries({ queryKey: ["keys"] });
+      // Revoking the last key undoes step 4 of getting started.
+      queryClient.invalidateQueries({ queryKey: ["onboarding"] });
     } catch (err) {
       toast(err instanceof RequestError ? err.message : "Couldn't revoke it. Try again.");
     } finally {

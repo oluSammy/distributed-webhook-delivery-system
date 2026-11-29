@@ -10,6 +10,7 @@ import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { SecretValue } from "@/components/ui/SecretValue";
 import { apiPost, RequestError } from "@/lib/browser-api";
 import type { CreatedApiKey } from "@/lib/keys";
 
@@ -46,7 +47,9 @@ export function CreateKey() {
       setError(undefined);
       if (created) {
         setCreated(null);
+        // The first key is step 4 of getting started.
         queryClient.invalidateQueries({ queryKey: ["keys"] });
+        queryClient.invalidateQueries({ queryKey: ["onboarding"] });
       }
     }
   }
@@ -54,7 +57,7 @@ export function CreateKey() {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogTrigger asChild>
-        <Button variant="primary">
+        <Button variant="primary" data-guide="api_key">
           <KeyRound aria-hidden />
           Create key
         </Button>
@@ -69,7 +72,7 @@ export function CreateKey() {
             <strong>You won't see this key again.</strong> Copy it now and keep it where your code
             reads its secrets, never in the code itself.
           </Banner>
-          <CodeBlock code={created.key} copyLabel="Copy API key" />
+          <SecretValue value={created.key} label="API key" />
           <div>
             <p className="mb-2 text-small font-medium">Send an event with it</p>
             <CodeBlock
