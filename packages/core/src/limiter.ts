@@ -121,7 +121,6 @@ export class LimiterState {
     }
 
     // The breaker is open or half-open
-    // check if 
     if (this.breaker.state !== "closed") {
       return this.acquireWhileOpen(this.breaker, leaseMs, now);
     }
