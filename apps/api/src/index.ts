@@ -4,6 +4,7 @@ import { runMaintenance } from "./maintenance";
 import { collectMetrics } from "./metrics";
 import { requireMetricsReader, requireOperator, requireTenant } from "./middleware/auth";
 import { withDb } from "./middleware/db";
+import { describeApi } from "./openapi";
 import { createRouter } from "./router";
 import { admin } from "./routes/admin";
 import { auth } from "./routes/auth";
@@ -67,6 +68,9 @@ app.route("/api/lookup", lookups);
 
 app.use("/admin/*", withDb, requireOperator);
 app.route("/admin", admin);
+
+// /openapi.json and /docs. After every app.route() above, so every route is in the spec.
+describeApi(app);
 
 app.use("/metrics", withDb, requireMetricsReader);
 app.get("/metrics", async (c) =>

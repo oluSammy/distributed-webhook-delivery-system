@@ -2,6 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import type { Sql } from "postgres";
 import { wakeDispatcher } from "../dispatcher";
 import { ApiError } from "../errors";
+import { errorResponses } from "../openapi";
 import { moveInBatches, parkDeliveries, unparkDeliveries } from "../parking";
 import { createRouter } from "../router";
 
@@ -12,21 +13,42 @@ const TenantParams = z.object({ id: z.uuid() });
 const PauseResult = z.object({ paused: z.boolean(), deliveries_moved: z.number() });
 
 const pauseResponses = {
+  ...errorResponses,
   200: {
     description: "The pause flag is set, and the deliveries it holds are parked or let go",
     content: { "application/json": { schema: PauseResult } },
   },
 };
 
-const pauseAll = createRoute({ method: "post", path: "/pause", responses: pauseResponses });
-const resumeAll = createRoute({ method: "post", path: "/resume", responses: pauseResponses });
+const pauseAll = createRoute({
+  tags: ["Admin"],
+  summary: "Pause every tenant",
+  security: [{ ApiKey: [] }],
+  method: "post",
+  path: "/pause",
+  responses: pauseResponses,
+});
+const resumeAll = createRoute({
+  tags: ["Admin"],
+  summary: "Resume every tenant",
+  security: [{ ApiKey: [] }],
+  method: "post",
+  path: "/resume",
+  responses: pauseResponses,
+});
 const pauseTenant = createRoute({
+  tags: ["Admin"],
+  summary: "Pause one tenant",
+  security: [{ ApiKey: [] }],
   method: "post",
   path: "/tenants/{id}/pause",
   request: { params: TenantParams },
   responses: pauseResponses,
 });
 const resumeTenant = createRoute({
+  tags: ["Admin"],
+  summary: "Resume one tenant",
+  security: [{ ApiKey: [] }],
   method: "post",
   path: "/tenants/{id}/resume",
   request: { params: TenantParams },

@@ -1,11 +1,15 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { dailyLimit, eventsToday, nextReset } from "../daily-limit";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const getUsage = createRoute({
+  tags: ["Tenant"],
+  summary: "Today's usage",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description:
         "Events accepted today (UTC) against the daily limit, and when the count starts again",

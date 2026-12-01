@@ -12,6 +12,7 @@ import type { Sql } from "postgres";
 import { decodeCursor, encodeCursor } from "../cursor";
 import { wakeDispatcher } from "../dispatcher";
 import { ApiError } from "../errors";
+import { errorResponses } from "../openapi";
 import { parkDeliveries, unparkDeliveries } from "../parking";
 import { createRouter } from "../router";
 
@@ -89,12 +90,15 @@ const EndpointParams = z.object({
 });
 
 const createEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Create an endpoint",
   method: "post",
   path: "/",
   request: {
     body: { content: { "application/json": { schema: CreateEndpointBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     201: {
       description: "Endpoint created. The signing secret is only shown in this response.",
       content: { "application/json": { schema: CreatedEndpoint } },
@@ -103,6 +107,8 @@ const createEndpoint = createRoute({
 });
 
 const updateEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Change an endpoint",
   method: "patch",
   path: "/{id}",
   request: {
@@ -110,6 +116,7 @@ const updateEndpoint = createRoute({
     body: { content: { "application/json": { schema: UpdateEndpointBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "Endpoint changed. A new URL is checked like a new endpoint's; new subscriptions apply to events from now on.",
@@ -119,10 +126,13 @@ const updateEndpoint = createRoute({
 });
 
 const rotateSecret = createRoute({
+  tags: ["Endpoints"],
+  summary: "Rotate the signing secret",
   method: "post",
   path: "/{id}/rotate-secret",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     201: {
       description: `A new signing secret, shown only in this response. The old one keeps signing for ${SECRET_GRACE}, so every webhook carries both signatures until then.`,
       content: { "application/json": { schema: RotatedSecret } },
@@ -131,10 +141,13 @@ const rotateSecret = createRoute({
 });
 
 const testEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Send a test event",
   method: "post",
   path: "/{id}/test",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     202: {
       description: `A sample ${TEST_EVENT_TYPE} event, delivered to this endpoint only, like any other delivery.`,
       content: { "application/json": { schema: TestSent } },
@@ -143,9 +156,12 @@ const testEndpoint = createRoute({
 });
 
 const listEndpoints = createRoute({
+  tags: ["Endpoints"],
+  summary: "List endpoints",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description: "The tenant's endpoints",
       content: { "application/json": { schema: z.object({ endpoints: z.array(Endpoint) }) } },
@@ -154,10 +170,13 @@ const listEndpoints = createRoute({
 });
 
 const getEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Get an endpoint",
   method: "get",
   path: "/{id}",
   request: { params: EndpointParams },
   responses: {
+    ...errorResponses,
     200: {
       description: "One endpoint",
       content: { "application/json": { schema: Endpoint } },
@@ -166,10 +185,13 @@ const getEndpoint = createRoute({
 });
 
 const pauseEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Pause an endpoint",
   method: "post",
   path: "/{id}/pause",
   request: { params: EndpointParams },
   responses: {
+    ...errorResponses,
     200: {
       description: "The endpoint, paused: nothing is sent to it until it's resumed",
       content: { "application/json": { schema: Endpoint } },
@@ -178,10 +200,13 @@ const pauseEndpoint = createRoute({
 });
 
 const resumeEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Resume an endpoint",
   method: "post",
   path: "/{id}/resume",
   request: { params: EndpointParams },
   responses: {
+    ...errorResponses,
     200: {
       description: "The endpoint, active again: its waiting deliveries are due now",
       content: { "application/json": { schema: Endpoint } },
@@ -190,10 +215,13 @@ const resumeEndpoint = createRoute({
 });
 
 const deleteEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Delete an endpoint",
   method: "delete",
   path: "/{id}",
   request: { params: EndpointParams },
   responses: {
+    ...errorResponses,
     200: {
       description: "Endpoint deleted, and its pending deliveries cancelled",
       content: {
@@ -213,6 +241,8 @@ const ReplayBody = z.object({
 });
 
 const replayEndpoint = createRoute({
+  tags: ["Endpoints"],
+  summary: "Replay past events to an endpoint",
   method: "post",
   path: "/{id}/replay",
   request: {
@@ -220,6 +250,7 @@ const replayEndpoint = createRoute({
     body: { content: { "application/json": { schema: ReplayBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     202: {
       description:
         "New deliveries to this endpoint for up to limit matching events, oldest first. Call again with next_cursor until it's null.",
@@ -267,10 +298,13 @@ const EndpointHealth = z.object({
 });
 
 const getEndpointHealth = createRoute({
+  tags: ["Endpoints"],
+  summary: "Endpoint health and breaker state",
   method: "get",
   path: "/{id}/health",
   request: { params: EndpointParams },
   responses: {
+    ...errorResponses,
     200: {
       description: "How the endpoint is doing: its state in Postgres, and what its limiter sees",
       content: { "application/json": { schema: EndpointHealth } },

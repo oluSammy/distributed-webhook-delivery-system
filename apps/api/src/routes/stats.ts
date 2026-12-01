@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow } from "@wds/core";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 // Each range the Overview offers, and the size of one step of its chart.
@@ -28,10 +29,13 @@ const Stats = z.object({
 });
 
 const getStats = createRoute({
+  tags: ["Tenant"],
+  summary: "Overview numbers",
   method: "get",
   path: "/",
   request: { query: z.object({ range: z.enum(["1h", "24h", "7d"]).default("24h") }) },
   responses: {
+    ...errorResponses,
     200: {
       description: "The Overview's numbers and chart for the range",
       content: { "application/json": { schema: Stats } },

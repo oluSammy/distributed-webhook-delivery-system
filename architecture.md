@@ -1,7 +1,8 @@
 # Architecture
 
 Diagrams of the webhook delivery system, in Mermaid (GitHub renders them). The detail behind each
-part is in `walkthrough2.md`.
+part is in `walkthrough2.md`. The API itself is described at `/docs` and `/openapi.json` on the
+API Worker, with a guide in `docs/api.md`.
 
 ## 1. The system
 

@@ -1,6 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { ApiError } from "../errors";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 import type { AppEnv } from "../types";
 
@@ -24,9 +25,13 @@ const Me = z.object({
 });
 
 const getMe = createRoute({
+  tags: ["Dashboard"],
+  summary: "The signed-in person",
+  security: [{ Session: [] }],
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description: "The signed-in person, their tenants, and the one the dashboard is showing",
       content: { "application/json": { schema: Me } },
@@ -35,12 +40,16 @@ const getMe = createRoute({
 });
 
 const switchTenant = createRoute({
+  tags: ["Dashboard"],
+  summary: "Switch tenant",
+  security: [{ Session: [] }],
   method: "put",
   path: "/tenant",
   request: {
     body: { content: { "application/json": { schema: z.object({ tenant_id: z.uuid() }) } } },
   },
   responses: {
+    ...errorResponses,
     200: {
       description: "The dashboard now shows this tenant",
       content: { "application/json": { schema: z.object({ tenant_id: z.string() }) } },

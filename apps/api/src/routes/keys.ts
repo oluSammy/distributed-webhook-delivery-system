@@ -2,6 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow, generateApiKey } from "@wds/core";
 import { ApiError } from "../errors";
 import { requireOwner } from "../middleware/auth";
+import { errorResponses, ownerOnly } from "../openapi";
 import { createRouter } from "../router";
 
 // An API key as the list shows it: never the key itself, which only its creator ever sees.
@@ -16,9 +17,12 @@ const ApiKey = z.object({
 const KeyParams = z.object({ id: z.uuid() });
 
 const listKeys = createRoute({
+  tags: ["API keys"],
+  summary: "List API keys",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description: "The tenant's API keys that still work, newest first",
       content: { "application/json": { schema: z.object({ keys: z.array(ApiKey) }) } },
@@ -27,6 +31,9 @@ const listKeys = createRoute({
 });
 
 const createKey = createRoute({
+  tags: ["API keys"],
+  summary: "Create an API key",
+  security: ownerOnly,
   method: "post",
   path: "/",
   request: {
@@ -37,6 +44,7 @@ const createKey = createRoute({
     },
   },
   responses: {
+    ...errorResponses,
     201: {
       description:
         "The new key. key is the key itself, shown only this once: only its hash is kept. Owners only, signed in.",
@@ -46,10 +54,14 @@ const createKey = createRoute({
 });
 
 const revokeKey = createRoute({
+  tags: ["API keys"],
+  summary: "Revoke an API key",
+  security: ownerOnly,
   method: "delete",
   path: "/{id}",
   request: { params: KeyParams },
   responses: {
+    ...errorResponses,
     204: { description: "Revoked: requests with it get 401 from now on. Owners only, signed in." },
   },
 });

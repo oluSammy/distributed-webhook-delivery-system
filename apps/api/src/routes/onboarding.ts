@@ -1,11 +1,15 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow } from "@wds/core";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const getOnboarding = createRoute({
+  tags: ["Dashboard"],
+  summary: "Getting-started progress",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description:
         "How far the tenant is through getting started, read from its data: each step is done once what it asks for exists.",

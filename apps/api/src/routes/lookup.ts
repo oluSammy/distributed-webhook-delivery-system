@@ -1,14 +1,18 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { ApiError } from "../errors";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const Kind = z.enum(["endpoint", "delivery", "event"]);
 
 const lookup = createRoute({
+  tags: ["Dashboard"],
+  summary: "What an id is",
   method: "get",
   path: "/{id}",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "What this id is in the tenant: an endpoint (not deleted), a delivery or an event. 404 when it's none of them, or another tenant's.",

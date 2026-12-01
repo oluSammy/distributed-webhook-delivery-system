@@ -6,6 +6,7 @@ import { decodeCursor, encodeCursor } from "../cursor";
 import { countToday, dailyLimit, limitReached, setUsageHeaders, type Usage } from "../daily-limit";
 import { wakeDispatcher } from "../dispatcher";
 import { ApiError } from "../errors";
+import { ErrorBody, errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -16,9 +17,13 @@ const MAX_PAGE = 100;
 type EventPayload = z.infer<typeof CreateEventBody>["payload"];
 type EventInput = z.infer<typeof CreateEventBody>;
 
+// Any JSON value. Named, because it contains itself (arrays and objects of JSON): unnamed, the
+// OpenAPI generator follows it forever and /openapi.json fails.
+const JsonValue = z.json().openapi("JsonValue");
+
 const CreateEventBody = z.object({
   type: z.string().min(1).max(255),
-  payload: z.record(z.string(), z.json()),
+  payload: z.record(z.string(), JsonValue),
 });
 
 const CreateEventBatchBody = z.object({
@@ -38,13 +43,16 @@ const EventBatchAccepted = z.object({
 const Event = z.object({
   id: z.string(),
   type: z.string(),
-  payload: z.record(z.string(), z.json()),
+  payload: z.record(z.string(), JsonValue),
   created_at: z.string(),
   deliveries_created_at: z.string().nullable(), // when its deliveries were created; null until then
 });
 
 const CreateEventHeaders = z.object({
-  "idempotency-key": z.string().min(1).max(255).optional(),
+  "idempotency-key": z.string().min(1).max(255).optional().openapi({
+    description:
+      "Any unique string. The same key within 24 hours returns the first event; with a different body it's 422 idempotency_key_reused.",
+  }),
 });
 
 // The list leaves the payload out (it can be 256 KB): GET /api/events/{id} has it.
@@ -70,10 +78,13 @@ const ListQuery = z.object({
 });
 
 const listEvents = createRoute({
+  tags: ["Events"],
+  summary: "List events",
   method: "get",
   path: "/",
   request: { query: ListQuery },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "The tenant's events, newest first, each with its deliveries counted by state. Pass next_cursor as cursor for the next page; it's null on the last one.",
@@ -86,7 +97,25 @@ const listEvents = createRoute({
   },
 });
 
+// The tenant's place against its daily event limit, on every accepted event.
+const UsageHeaders = z.object({
+  "RateLimit-Limit": z.string().openapi({ description: "Events allowed per UTC day" }),
+  "RateLimit-Remaining": z.string().openapi({ description: "Events left today" }),
+  "RateLimit-Reset": z.string().openapi({ description: "Seconds until 00:00 UTC" }),
+});
+
+// Over the daily limit: daily_event_limit_reached, and when to try again.
+const LimitReached = {
+  description: "Over the daily event limit (daily_event_limit_reached). Nothing was saved.",
+  headers: z.object({
+    "Retry-After": z.string().openapi({ description: "Seconds until the limit resets, 00:00 UTC" }),
+  }),
+  content: { "application/json": { schema: ErrorBody } },
+};
+
 const createEvent = createRoute({
+  tags: ["Events"],
+  summary: "Send an event",
   method: "post",
   path: "/",
   request: {
@@ -94,18 +123,30 @@ const createEvent = createRoute({
     body: { content: { "application/json": { schema: CreateEventBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     202: {
-      description: "Event accepted for delivery",
+      description:
+        "Event accepted for delivery. With an Idempotency-Key seen in the last 24 hours, the first event comes back instead and nothing new is made.",
+      headers: UsageHeaders.extend({
+        "Idempotent-Replayed": z
+          .string()
+          .optional()
+          .openapi({ description: "true when this is the first event, sent back" }),
+      }),
       content: { "application/json": { schema: EventAccepted } },
     },
+    429: LimitReached,
   },
 });
 
 const getEvent = createRoute({
+  tags: ["Events"],
+  summary: "Get an event",
   method: "get",
   path: "/{id}",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     200: {
       description: "One event, with the payload its deliveries send",
       content: { "application/json": { schema: Event } },
@@ -135,16 +176,21 @@ type EventRow = {
 };
 
 const createEventBatch = createRoute({
+  tags: ["Events"],
+  summary: "Send up to 500 events",
   method: "post",
   path: "/batch",
   request: {
     body: { content: { "application/json": { schema: CreateEventBatchBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     202: {
       description: "All events in the batch accepted for delivery",
+      headers: UsageHeaders,
       content: { "application/json": { schema: EventBatchAccepted } },
     },
+    429: LimitReached,
   },
 });
 

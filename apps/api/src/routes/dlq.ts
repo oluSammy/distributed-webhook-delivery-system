@@ -4,6 +4,7 @@ import { decodeCursor, encodeCursor } from "../cursor";
 import { wakeDispatcher } from "../dispatcher";
 import { ApiError } from "../errors";
 import { joinLastAttempt } from "../last-attempt";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const MAX_PAGE = 100;
@@ -57,10 +58,13 @@ const Redelivered = z.object({
 });
 
 const listDead = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "List dead deliveries",
   method: "get",
   path: "/",
   request: { query: ListQuery },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "Dead deliveries, newest first. Pass next_cursor as cursor for the next page; it's null on the last one.",
@@ -81,10 +85,13 @@ const listDead = createRoute({
 const CountsQuery = DeadFilters.omit({ reason: true });
 
 const countDead = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "Count dead deliveries by reason",
   method: "get",
   path: "/counts",
   request: { query: CountsQuery },
   responses: {
+    ...errorResponses,
     200: {
       description: "How many dead deliveries in the DLQ match the filters, in all and by reason",
       content: {
@@ -100,10 +107,13 @@ const countDead = createRoute({
 });
 
 const redeliverOne = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "Redeliver one",
   method: "post",
   path: "/{id}/redeliver",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     202: {
       description: "A new delivery of the same event to the same endpoint, due now",
       content: { "application/json": { schema: Redelivered } },
@@ -112,12 +122,15 @@ const redeliverOne = createRoute({
 });
 
 const redeliverMany = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "Redeliver many",
   method: "post",
   path: "/redeliver",
   request: {
     body: { content: { "application/json": { schema: BulkBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     202: {
       description:
         "Redelivers up to limit matching dead deliveries, newest first. Fewer than limit means none are left.",
@@ -129,10 +142,13 @@ const redeliverMany = createRoute({
 });
 
 const discardOne = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "Discard one",
   method: "post",
   path: "/{id}/discard",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     200: {
       description: "The dead delivery leaves the DLQ without being sent again",
       content: { "application/json": { schema: Discarded } },
@@ -141,12 +157,15 @@ const discardOne = createRoute({
 });
 
 const discardMany = createRoute({
+  tags: ["Dead-letter queue"],
+  summary: "Discard many",
   method: "post",
   path: "/discard",
   request: {
     body: { content: { "application/json": { schema: BulkBody } }, required: true },
   },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "Discards up to limit matching dead deliveries, newest first. Fewer than limit means none are left.",

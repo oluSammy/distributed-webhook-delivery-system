@@ -1,6 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow, parseRetryPolicy, retryPolicySchema } from "@wds/core";
 import { requireOwner } from "../middleware/auth";
+import { errorResponses, ownerOnly } from "../openapi";
 import { createRouter } from "../router";
 
 // The policy with every field filled in: what the Delivery Worker uses.
@@ -12,9 +13,12 @@ const RetryPolicy = z.object({
 });
 
 const getPolicy = createRoute({
+  tags: ["Retry policy"],
+  summary: "Get the retry policy",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description: "How failed deliveries are retried, with the defaults filled in",
       content: { "application/json": { schema: RetryPolicy } },
@@ -23,12 +27,16 @@ const getPolicy = createRoute({
 });
 
 const setPolicy = createRoute({
+  tags: ["Retry policy"],
+  summary: "Set the retry policy",
+  security: ownerOnly,
   method: "put",
   path: "/",
   request: {
     body: { content: { "application/json": { schema: retryPolicySchema } } },
   },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "The new policy. A field left out takes its default. It applies from each delivery's next attempt, including deliveries already waiting. Owners only, signed in.",

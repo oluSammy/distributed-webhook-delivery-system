@@ -1,9 +1,13 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow } from "@wds/core";
 import { requireOwner } from "../middleware/auth";
+import { errorResponses, ownerOnly } from "../openapi";
 import { createRouter } from "../router";
 
 const renameTenant = createRoute({
+  tags: ["Tenant"],
+  summary: "Rename the tenant",
+  security: ownerOnly,
   method: "patch",
   path: "/",
   request: {
@@ -14,6 +18,7 @@ const renameTenant = createRoute({
     },
   },
   responses: {
+    ...errorResponses,
     200: {
       description: "The tenant, renamed. Owners only, signed in.",
       content: { "application/json": { schema: z.object({ id: z.string(), name: z.string() }) } },

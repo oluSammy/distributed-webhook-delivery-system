@@ -2,6 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { firstRow } from "@wds/core";
 import type { Sql } from "postgres";
 import { ApiError } from "../errors";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 // Lowercase words separated by dots, like order.paid: the same rule as the database's.
@@ -19,9 +20,12 @@ const EventType = z.object({
 });
 
 const listTypes = createRoute({
+  tags: ["Event types"],
+  summary: "List event types",
   method: "get",
   path: "/",
   responses: {
+    ...errorResponses,
     200: {
       description:
         "The tenant's registered event types, by name. POST /api/events accepts only these.",
@@ -31,12 +35,15 @@ const listTypes = createRoute({
 });
 
 const addType = createRoute({
+  tags: ["Event types"],
+  summary: "Register an event type",
   method: "post",
   path: "/",
   request: {
     body: { content: { "application/json": { schema: z.object({ name: TypeName }) } } },
   },
   responses: {
+    ...errorResponses,
     201: {
       description: "Registered: events of this type are accepted from now on",
       content: { "application/json": { schema: EventType } },
@@ -45,10 +52,13 @@ const addType = createRoute({
 });
 
 const removeType = createRoute({
+  tags: ["Event types"],
+  summary: "Remove an event type",
   method: "delete",
   path: "/{name}",
   request: { params: z.object({ name: TypeName }) },
   responses: {
+    ...errorResponses,
     204: {
       description:
         "Removed: new events of this type get 422. Events already received keep their deliveries, and subscriptions stay, so adding it back makes them work again.",

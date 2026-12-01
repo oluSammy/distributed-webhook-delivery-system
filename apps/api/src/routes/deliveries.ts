@@ -4,6 +4,7 @@ import type { Fragment, Sql } from "postgres";
 import { decodeCursor, encodeCursor } from "../cursor";
 import { ApiError } from "../errors";
 import { joinLastAttempt } from "../last-attempt";
+import { errorResponses } from "../openapi";
 import { createRouter } from "../router";
 
 const MAX_PAGE = 100;
@@ -62,10 +63,13 @@ const ListQuery = z.object({
 });
 
 const listDeliveries = createRoute({
+  tags: ["Deliveries"],
+  summary: "List deliveries",
   method: "get",
   path: "/",
   request: { query: ListQuery },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "The tenant's deliveries, newest first, optionally of one event or to one endpoint. Pass next_cursor as cursor for the next page; it's null on the last one.",
@@ -79,10 +83,13 @@ const listDeliveries = createRoute({
 });
 
 const getDelivery = createRoute({
+  tags: ["Deliveries"],
+  summary: "Get a delivery with its attempts",
   method: "get",
   path: "/{id}",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     200: {
       description:
         "One delivery with every attempt (oldest first), the body it sent, and the same event's other deliveries",
@@ -92,10 +99,13 @@ const getDelivery = createRoute({
 });
 
 const cancelDelivery = createRoute({
+  tags: ["Deliveries"],
+  summary: "Cancel a delivery",
   method: "post",
   path: "/{id}/cancel",
   request: { params: z.object({ id: z.uuid() }) },
   responses: {
+    ...errorResponses,
     200: {
       description: "The delivery is cancelled: it won't be sent again",
       content: {
