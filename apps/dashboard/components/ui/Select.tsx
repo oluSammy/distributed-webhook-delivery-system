@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { ChevronDown } from "lucide-react";
 import type { ComponentProps } from "react";
+import { FIELD_FOCUS } from "./Input";
 
 // A dropdown: the browser's own, so keyboards, screen readers and phones handle it natively,
 // styled like Input.
@@ -11,6 +12,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
         className={classNames(
           "h-10 w-full cursor-pointer appearance-none rounded-xl border border-line-2 bg-card-2",
           "pr-9 pl-3.5 text-body text-fg aria-invalid:border-dead",
+          FIELD_FOCUS,
         )}
         {...props}
       />

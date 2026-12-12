@@ -57,9 +57,7 @@ export function CodeBlock({
   );
 }
 
-// Each piece as a span in its colour, with a line break between lines. offset (where the piece
-// starts in the code) is unique, so it serves as React's key.
-function coloured(lines: ThemedToken[][]): ReactNode[] {
+export function coloured(lines: ThemedToken[][]): ReactNode[] {
   return lines.flatMap((line, index) => [
     index > 0 && "\n",
     ...line.map((token) => (

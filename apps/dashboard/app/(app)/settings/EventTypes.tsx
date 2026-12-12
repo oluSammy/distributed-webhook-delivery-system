@@ -6,9 +6,11 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Tag } from "@/components/ui/Tag";
 import { useToast } from "@/components/ui/Toast";
 import { apiPost, apiRequest, RequestError } from "@/lib/browser-api";
 import type { EventType } from "@/lib/event-types";
+import { EventSchema } from "./EventSchema";
 
 // The event types POST /api/events accepts, how many endpoints each reaches, and adding or
 // removing one. Anyone in the workspace can, as code can with an API key.
@@ -55,6 +57,7 @@ export function EventTypes({ types }: { types: EventType[] }) {
           {types.map((type) => (
             <li key={type.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
               <span className="font-mono text-small">{type.name}</span>
+              {type.schema && <Tag>schema</Tag>}
               <span className="mr-auto text-small text-fg-3">
                 {type.endpoints === 0 ? (
                   <span className="flex items-center gap-1.5 text-fail">
@@ -65,6 +68,7 @@ export function EventTypes({ types }: { types: EventType[] }) {
                   `Reaches ${type.endpoints} ${type.endpoints === 1 ? "endpoint" : "endpoints"}`
                 )}
               </span>
+              <EventSchema type={type} />
               <RemoveType name={type.name} />
             </li>
           ))}
