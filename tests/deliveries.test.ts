@@ -109,6 +109,50 @@ describe("GET /api/deliveries", () => {
     const { deliveries } = await list(await makeApiKey(sql, tenant), "?state=dead");
     expect(deliveries.map((d) => d.id)).toEqual([dead]);
   });
+
+  it("filters by what the receiver answered on the last attempt that counted", async () => {
+    const tenant = await makeTenant(sql);
+    const endpoint = await makeEndpoint(sql, tenant);
+    const ok = await makeDelivery(sql, tenant, endpoint);
+    const moved = await makeDelivery(sql, tenant, endpoint);
+    const rejected = await makeDelivery(sql, tenant, endpoint);
+    const broken = await makeDelivery(sql, tenant, endpoint);
+    const timedOut = await makeDelivery(sql, tenant, endpoint);
+    const refused = await makeDelivery(sql, tenant, endpoint);
+    await makeDelivery(sql, tenant, endpoint); // never tried yet: matches none
+    // broken: a 503, then a 200 that came back stale, so it's still a 5xx.
+    // timedOut: a 500, then a timeout, so it's a timeout now, not a 5xx.
+    await sql`
+        insert into delivery_attempts
+          (delivery_id, attempt_number, signed_timestamp, outcome, response_status, error_kind, stale, started_at)
+        values (${ok}, 1, 0, 'success', 200, null, false, now()),
+               (${moved}, 1, 0, 'failure', 301, 'redirect', false, now()),
+               (${rejected}, 1, 0, 'non_retryable', 404, 'http_4xx', false, now()),
+               (${broken}, 1, 0, 'failure', 503, 'http_5xx', false, now()),
+               (${broken}, 2, 0, 'success', 200, null, true, now()),
+               (${timedOut}, 1, 0, 'failure', 500, 'http_5xx', false, now()),
+               (${timedOut}, 2, 0, 'failure', null, 'timeout', false, now()),
+               (${refused}, 1, 0, 'failure', null, 'conn_refused', false, now())
+      `;
+    const key = await makeApiKey(sql, tenant);
+
+    const expected = {
+      "2xx": [ok],
+      "3xx": [moved],
+      "4xx": [rejected],
+      "5xx": [broken],
+      timeout: [timedOut],
+      conn_refused: [refused],
+    };
+    for (const [response, ids] of Object.entries(expected)) {
+      const { deliveries } = await list(key, `?response=${response}`);
+      expect(
+        deliveries.map((d) => d.id),
+        response,
+      ).toEqual(ids);
+    }
+    expect((await api("/api/deliveries?response=404", key)).status).toBe(400);
+  });
 });
 
 describe("GET /api/deliveries/{id}", () => {

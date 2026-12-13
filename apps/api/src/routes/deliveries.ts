@@ -50,12 +50,18 @@ const DeliveryWithAttempts = Delivery.extend({
   other_deliveries: z.array(Delivery),
 });
 
+// What the receiver answered on the last attempt that counted: a class of HTTP status, or the
+// error when no response came back.
+const RESPONSES = ["2xx", "3xx", "4xx", "5xx", "timeout", "conn_refused"] as const;
+type ResponseFilter = (typeof RESPONSES)[number];
+
 // With no filter it's every delivery of the tenant (idx_deliveries_tenant). An event or an endpoint
 // narrows it (idx_deliveries_event, idx_deliveries_endpoint); the rest narrows it further.
 const ListQuery = z.object({
   event_id: z.uuid().optional(),
   endpoint_id: z.uuid().optional(),
   state: z.enum(["pending", "succeeded", "dead", "cancelled"]).optional(),
+  response: z.enum(RESPONSES).optional(), // a delivery not tried yet matches none of them
   since: z.iso.datetime({ offset: true }).optional(), // created at or after
   until: z.iso.datetime({ offset: true }).optional(), // created before
   limit: z.coerce.number().int().min(1).max(MAX_PAGE).default(50),
@@ -169,6 +175,7 @@ deliveries.openapi(listDeliveries, async (c) => {
       ${query.event_id === undefined ? sql`` : sql`and d.event_id = ${query.event_id}`}
       ${query.endpoint_id === undefined ? sql`` : sql`and d.endpoint_id = ${query.endpoint_id}`}
       ${query.state === undefined ? sql`` : sql`and d.state = ${query.state}`}
+      ${query.response === undefined ? sql`` : lastResponseIs(sql, query.response)}
       ${query.since === undefined ? sql`` : sql`and d.created_at >= ${query.since}`}
       ${query.until === undefined ? sql`` : sql`and d.created_at < ${query.until}`}
       ${after === null ? sql`` : sql`and (d.created_at, d.id) < (${after.position}::text::timestamptz, ${after.id})`}
@@ -293,6 +300,16 @@ function selectDeliveries(sql: Sql, tenantId: string, condition: Fragment, limit
       order by d.created_at desc, d.id desc
       limit ${limit}
       `;
+}
+
+// A condition on "last", the attempt selectDeliveries joins: "4xx" is a status from 400 to 499;
+// "timeout" and "conn_refused" are the error recorded when no response came back.
+function lastResponseIs(sql: Sql, response: ResponseFilter): Fragment {
+  if (response === "timeout" || response === "conn_refused") {
+    return sql`and last.error_kind = ${response}`;
+  }
+  const lowest = Number(response[0]) * 100;
+  return sql`and last.response_status >= ${lowest} and last.response_status < ${lowest + 100}`;
 }
 
 function toResponse(row: DeliveryRow) {

@@ -109,7 +109,8 @@ function FilterChip({ label, removeHref }: { label: string; removeHref: string }
 }
 
 function NoDeliveries({ filters }: { filters: DeliveryFilters }) {
-  const filtered = filters.state !== "all" || filters.endpointId || filters.eventId;
+  const filtered =
+    filters.state !== "all" || filters.response !== "all" || filters.endpointId || filters.eventId;
   // A test goes to one endpoint: straight to it when the list is filtered to one.
   const testHref = filters.endpointId ? `/endpoints/${filters.endpointId}` : "/endpoints";
   return (
@@ -120,7 +121,7 @@ function NoDeliveries({ filters }: { filters: DeliveryFilters }) {
       </h2>
       <p className="max-w-md text-fg-2">
         {filtered
-          ? "Try another state, or clear the filters. Deliveries are made when an event matches an endpoint's subscriptions."
+          ? "Try another state or response, or clear the filters. Deliveries are made when an event matches an endpoint's subscriptions."
           : "A delivery is made when an event matches an endpoint's subscriptions. Send an event to see one here."}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">

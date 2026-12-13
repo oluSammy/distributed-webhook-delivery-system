@@ -6,7 +6,6 @@ import type { ThemedToken } from "shiki/core";
 import type { Language } from "@/lib/highlight";
 import { coloured } from "./CodeBlock";
 
-
 const LAYER =
   "col-start-1 row-start-1 m-0 whitespace-pre-wrap wrap-break-word p-3.5 font-mono text-small leading-[1.65]";
 

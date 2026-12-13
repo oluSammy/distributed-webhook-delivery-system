@@ -27,26 +27,47 @@ export type DeliveryPage = { deliveries: Delivery[]; next_cursor: string | null 
 export const STATE_FILTERS = ["all", "pending", "succeeded", "dead", "cancelled"] as const;
 export type StateFilter = (typeof STATE_FILTERS)[number];
 
-// What the Deliveries page is showing: a state, and optionally one endpoint's or one event's.
+// The response filter's choices: what the receiver answered on the last attempt that counted.
+export const RESPONSE_FILTERS = [
+  "all",
+  "2xx",
+  "3xx",
+  "4xx",
+  "5xx",
+  "timeout",
+  "conn_refused",
+] as const;
+export type ResponseFilter = (typeof RESPONSE_FILTERS)[number];
+
+// What the Deliveries page is showing: a state and a response, and optionally one endpoint's or
+// one event's.
 export type DeliveryFilters = {
   state: StateFilter;
+  response: ResponseFilter;
   endpointId: string | null;
   eventId: string | null;
 };
 
-export const NO_FILTERS: DeliveryFilters = { state: "all", endpointId: null, eventId: null };
+export const NO_FILTERS: DeliveryFilters = {
+  state: "all",
+  response: "all",
+  endpointId: null,
+  eventId: null,
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The filters from the page's address (?state=dead&endpoint_id=…). Anything not understood is
-// left out, as if it weren't there.
+// The filters from the page's address (?state=dead&response=4xx&endpoint_id=…). Anything not
+// understood is left out, as if it weren't there.
 export function toFilters(query: {
   state?: string;
+  response?: string;
   endpoint_id?: string;
   event_id?: string;
 }): DeliveryFilters {
   return {
     state: STATE_FILTERS.find((state) => state === query.state) ?? "all",
+    response: RESPONSE_FILTERS.find((response) => response === query.response) ?? "all",
     endpointId: query.endpoint_id && UUID.test(query.endpoint_id) ? query.endpoint_id : null,
     eventId: query.event_id && UUID.test(query.event_id) ? query.event_id : null,
   };
@@ -56,6 +77,9 @@ function filterQuery(filters: DeliveryFilters): URLSearchParams {
   const query = new URLSearchParams();
   if (filters.state !== "all") {
     query.set("state", filters.state);
+  }
+  if (filters.response !== "all") {
+    query.set("response", filters.response);
   }
   if (filters.endpointId) {
     query.set("endpoint_id", filters.endpointId);

@@ -9,11 +9,17 @@ import { prefetchList } from "@/lib/prefetch";
 import { deliveriesQuery } from "@/lib/queries";
 import { ActiveFilters, DeliveryList } from "./DeliveryList";
 // import { DeliverySearch } from "./DeliverySearch";
+import { ResponseFilter } from "./ResponseFilter";
 import { StateFilter } from "./StateFilter";
 
 export const metadata: Metadata = { title: "Deliveries · Webhooks" };
 
-type SearchParams = Promise<{ state?: string; endpoint_id?: string; event_id?: string }>;
+type SearchParams = Promise<{
+  state?: string;
+  response?: string;
+  endpoint_id?: string;
+  event_id?: string;
+}>;
 
 export default function DeliveriesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -42,6 +48,9 @@ async function Deliveries({ searchParams }: { searchParams: SearchParams }) {
       <div className="flex flex-wrap items-center gap-2">
         <StateFilter filters={filters} />
         <ActiveFilters filters={filters} />
+        <div className="ml-auto">
+          <ResponseFilter filters={filters} />
+        </div>
       </div>
       <DeliveryList filters={filters} />
     </Hydrate>
